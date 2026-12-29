@@ -70,9 +70,18 @@ HISTORIAL
         está instalado: RAM libre de 15 a 23 KB. Verificado:
         *HOSTCELL corre desde PRGM, crea sus listas y sale; exportar
         funciona. Tras un borrado de RAM hay que abrir zStart una vez.
+[Hecho] Manual de uso (29 dic 2026). manual/MANUAL.md → MANUAL.pdf
+        (12 páginas, carta) con ./manual/generar (pandoc + Chrome).
+        Capturas reales nuevas: APPS, PRGM, PlySmlt2 (x²-5x+6 → 3 y 2;
+        2x+y=5, x-y=1 → 2 y 1), Solver, Periodic, SciTools y reloj.
+        Resumen del manual en el README. zChem necesita la segunda
+        letra en minúscula (token $BB): zStart activa las minúsculas.
+        Las teclas remotas en el editor de matriz de PlySmlt2 no se
+        confirman: cada una espera los 10 s del timeout.
 
 PENDIENTE
-[ ] Probar zChem en la pantalla principal (?CuSO4? = 159.61).
+[ ] Probar zChem en la pantalla principal (?CuSO4? = 159.61), con
+    la u en minúscula (ALPHA ALPHA); confirmar el manejo de ALPHA.
 [ ] Probar CALCULAR PASE, DEL, flechas y CLEAR en uso real.
 [ ] Probar la hoja con datos reales tecleados en STAT 1.
 

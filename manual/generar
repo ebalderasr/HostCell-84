@@ -1,0 +1,14 @@
+#!/bin/bash
+# Genera MANUAL.pdf (raíz del repositorio) a partir de manual/MANUAL.md.
+# Requiere pandoc y Google Chrome o Chromium.
+set -eu
+dir="$(dirname "$(realpath "$0")")"
+chrome="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+cd "$dir"
+pandoc MANUAL.md --standalone --embed-resources --resource-path=. --css estilo.css \
+  --metadata pagetitle="HostCell-84 · Manual de uso" -o "$tmp/manual.html"
+"$chrome" --headless=new --disable-gpu --no-pdf-header-footer --user-data-dir="$tmp/perfil" \
+  --print-to-pdf="$dir/../MANUAL.pdf" "file://$tmp/manual.html" 2>/dev/null
+echo "Listo: $(realpath "$dir/../MANUAL.pdf")"

@@ -17,6 +17,25 @@ HOSTCELL toma las fórmulas de [CellSplit](https://github.com/ebalderasr/CellSpl
 
 ![Menú principal](capturas/menu.png)
 
+## Manual de uso
+
+**[MANUAL.pdf](MANUAL.pdf)** (12 páginas, con capturas reales) explica cómo usar la calculadora con todo lo instalado. Su fuente es [`manual/MANUAL.md`](manual/MANUAL.md); `./manual/generar` lo vuelve a crear (requiere pandoc y Chrome). Resumen:
+
+| Capítulo | Lo esencial |
+|---|---|
+| Qué hay en la calculadora | HOSTCELL en PRGM; PlySmlt2, SciTools, Periodic, CtlgHelp, zStart y zChem en APPS. La RAM (24 KB) guarda datos y se puede borrar; la flash (480 KB) guarda apps y HOSTCELL. |
+| Teclado | `2nd` amarilla, `ALPHA` verde, `2nd` `MODE` = QUIT a la pantalla principal, `2nd` `(-)` = Ans, `(-)` negativo y `−` resta. |
+| HOSTCELL | PRGM → HOSTCELL → ENTER ENTER. Formulario: se teclea en el campo, ENTER avanza y en el último calcula, −1 = no medido, Xv en 10⁶/mL. Conteo y pase, alimentación, cinética, hoja de cultivo (STAT → 1) y guardados. |
+| Ecuaciones | APPS → PlySmlt2 → 1 (ORDER 2, coeficientes, SOLVE con GRAPH) para 2.º grado; → 2 (tamaño, matriz del sistema, SOLVE) para sistemas. |
+| Matrices | `2nd` `x⁻¹` → EDIT; en la pantalla principal `[A]⁻¹`, `det(`, `[A]ᵀ`, `rref(`, `►Frac`. |
+| Solver | MATH → B; `0=C*V-D*W`, valores conocidos, cursor en la incógnita, `ALPHA` ENTER. |
+| Química y unidades | zChem: `?CuSO4?` ENTER → 159.61 (segunda letra en minúscula con `ALPHA` `ALPHA`). Periodic para masas atómicas; SciTools → 2 para convertir unidades. |
+| Estadística | STAT → CALC → 4 LinReg (r y r² activados) y → 1 1-Var Stats. |
+| Ayuda | CtlgHelp: cursor sobre un comando y `+`. |
+| zStart | Corre HOSTCELL desde la flash. Si no arranca, encender con VARS presionada. No usar «Run on RAM Clear». |
+| Mantenimiento | `./exportar` a CSV a menudo; cambiar pilas de una en una; tras un borrado de RAM, APPS → zStart → Quit y APPS → zChem; reinstalar con `./preparar` y `./instalar`. |
+| Problemas | ERR:ARCHIVED → abrir zStart; ERR:SYNTAX → `−` en vez de `(-)`; ERR:MEMORY → `2nd` `+` → 2. |
+
 ## Instalación
 
 ### Todo, desde Ubuntu (recomendado)
@@ -139,11 +158,11 @@ Con MATH → 1 ►Frac al final, el resultado sale en fracciones: `[A]⁻¹►Fr
 ### Otras
 
 - **Solver** (MATH → B; o MATH y ↑, que salta a la última opción): despeja cualquier variable de una ecuación, por ejemplo C1V1 = C2V2. Escribe `0 = C*V-D*W`, pon los valores conocidos y, con el cursor en la incógnita, pulsa `ALPHA` ENTER (SOLVE).
-- **SciTools** (APPS): 2 UNIT CONVERTER para unidades (masa, volumen, temperatura, presión, concentración…); 1 SIG-FIG CALCULATOR para operar respetando cifras significativas; 3 DATA/GRAPHS WIZARD para regresiones guiadas.
-- **Periodic** (APPS): busca un elemento por nombre, símbolo o número y muestra su masa atómica, para calcular pesos moleculares.
+- **SciTools** (APPS): 2 UNIT CONVERTER para unidades (longitud, volumen, masa, temperatura, presión, energía…); 1 SIG-FIG CALCULATOR para operar respetando cifras significativas; 3 DATA/GRAPHS WIZARD para regresiones guiadas.
+- **Periodic** (APPS): tabla periódica; INFO muestra las propiedades del elemento, incluida la masa atómica, y LIST los lista por nombre, símbolo o número.
 - **CtlgHelp** (APPS → CtlgHelp → ENTER una vez para activarla): en CATALOG (`2nd` 0) o en cualquier menú, coloca el cursor sobre un comando y pulsa `+`. Aparece su sintaxis y, con ENTER, la pega en la pantalla.
 - **Estadística**: STAT → EDIT para listas; STAT → CALC → 4 LinReg(ax+b) para regresión lineal, por ejemplo una curva estándar de Bradford. Para ver r y r², activa DiagnosticOn: MODE → página 2 → STAT DIAGNOSTICS → ON.
-- **zChem**: en la pantalla principal, escribe la fórmula entre signos `?` (ALPHA y `(-)`) y pulsa ENTER: `?CuSO4?` → 159.61, `?C6H12O6?` → 180.16. Admite paréntesis: `?Fe3(PO4)2?`. El resultado queda en Ans: tras `?NaCl?`, `Ans*0.15` da los g/L de NaCl 150 mM (8.77).
+- **zChem**: en la pantalla principal, escribe la fórmula entre signos `?` (ALPHA y `(-)`); la segunda letra de cada símbolo va en minúscula (`ALPHA` `ALPHA`, activadas por zStart). Pulsa ENTER: `?CuSO4?` → 159.61, `?C6H12O6?` → 180.16. Admite paréntesis: `?Fe3(PO4)2?`. El resultado queda en Ans: tras `?NaCl?`, `Ans*0.15` da los g/L de NaCl 150 mM (8.77).
 - **Finance** (APPS → 1, ya viene): valor del dinero en el tiempo.
 
 ## Fórmulas
@@ -199,6 +218,7 @@ python3 -m venv .venv
 - `./ti send HOSTCELL.8xp` envía el programa (o instala una app `.8xk`), `./ti list` lista variables y apps, `./ti info` muestra sistema y memoria, `./ti reloj` pone la hora, `./ti keys PRGM 1 ENTER` pulsa teclas y `./ti screen x.png` captura la pantalla.
 - Para libticalcs, cada orden va en su propia conexión: tras leer la versión o la lista, `isready` deja de contestar. Al instalar apps, la calculadora pide pausas de varios segundos para borrar flash; por eso `ti.py` espera hasta 10 s (con 1.5 s se corta y deja la app a medias). `ticalcs_calc_set_clock` escribe una hora de menos en México; `reloj()` lee lo escrito y compensa.
 - El control remoto funciona en la pantalla principal y en Menu, Input y Pause. No funciona en los formularios (esperan teclas con getKey). Leer la RAM o capturar la pantalla mientras corre un formulario interrumpe el programa, y una vez borró la RAM. Por eso los formularios se prueban a mano.
+- `./manual/generar` crea `MANUAL.pdf` desde `manual/MANUAL.md` y las capturas de `capturas/` (pandoc y Chrome sin interfaz).
 - La instalación local de libticalcs y tivars está en `.local`, excluida de Git. `./preparar` la regenera desde los paquetes de Ubuntu (`libticalcs2-13` y compañía) y PyPI.
 
 Las versiones anteriores (HOSTCELL 0.2, HCREG y CULTIVO) están en `anterior/`.

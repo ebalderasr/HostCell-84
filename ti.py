@@ -8,7 +8,7 @@ Uso (desde el proyecto, con ./ti):
   ./ti reloj                   pone la fecha y hora de la computadora
   ./ti keys PRGM 1 ENTER ...   pulsa teclas en orden
   ./ti screen salida.png       guarda la pantalla 96x64 escalada x4
-Teclas: 0-9 . , - ENTER CLEAR DEL MEM QUIT PRGM APPS MODE MATH Y= UP DOWN LEFT RIGHT y STO.
+Teclas: 0-9 . , - ENTER CLEAR DEL MEM QUIT PRGM APPS MODE MATH Y= WINDOW ZOOM TRACE GRAPH UP DOWN LEFT RIGHT y STO.
 El signo - es la tecla (-) de número negativo.
 """
 import ctypes as ct
@@ -19,7 +19,7 @@ import time
 import zlib
 
 KEYS = {"RIGHT": 0x01, "LEFT": 0x02, "UP": 0x03, "DOWN": 0x04, "ENTER": 0x05,
-        "CLEAR": 0x09, "DEL": 0x0A, "MEM": 0x36, "PRGM": 0x2D, "APPS": 0x2C, "MODE": 0x45, "MATH": 0x32, "Y=": 0x49, "QUIT": 0x40, "STO": 0x8A, ",": 0x8B,
+        "CLEAR": 0x09, "DEL": 0x0A, "MEM": 0x36, "PRGM": 0x2D, "APPS": 0x2C, "MODE": 0x45, "MATH": 0x32, "Y=": 0x49, "WINDOW": 0x48, "ZOOM": 0x2E, "TRACE": 0x5A, "GRAPH": 0x44, "QUIT": 0x40, "STO": 0x8A, ",": 0x8B,
         "-": 0x8C, ".": 0x8D}
 KEYS.update({str(d): 0x8E + d for d in range(10)})
 
