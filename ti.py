@@ -1,22 +1,54 @@
 """Control de la TI-84 Plus por USB para pruebas: envío, teclas y capturas.
 
 Uso (desde el proyecto, con ./ti):
-  ./ti send HCBIO.8xp          envía un archivo a la RAM
+  ./ti send HOSTCELL.8xp       envía un programa o lista a la RAM
+  ./ti send apps/scitools.8xk  instala una app en la flash
+  ./ti list                    lista variables y apps instaladas
+  ./ti info                    modelo, sistema y memoria libre
+  ./ti reloj                   pone la fecha y hora de la computadora
   ./ti keys PRGM 1 ENTER ...   pulsa teclas en orden
   ./ti screen salida.png       guarda la pantalla 96x64 escalada x4
-Teclas: 0-9 . , - ENTER CLEAR DEL MEM QUIT PRGM UP DOWN LEFT RIGHT y STO.
+Teclas: 0-9 . , - ENTER CLEAR DEL MEM QUIT PRGM APPS MODE MATH Y= UP DOWN LEFT RIGHT y STO.
 El signo - es la tecla (-) de número negativo.
 """
 import ctypes as ct
+import datetime
 import struct
 import sys
 import time
 import zlib
 
 KEYS = {"RIGHT": 0x01, "LEFT": 0x02, "UP": 0x03, "DOWN": 0x04, "ENTER": 0x05,
-        "CLEAR": 0x09, "DEL": 0x0A, "MEM": 0x36, "PRGM": 0x2D, "QUIT": 0x40, "STO": 0x8A, ",": 0x8B,
+        "CLEAR": 0x09, "DEL": 0x0A, "MEM": 0x36, "PRGM": 0x2D, "APPS": 0x2C, "MODE": 0x45, "MATH": 0x32, "Y=": 0x49, "QUIT": 0x40, "STO": 0x8A, ",": 0x8B,
         "-": 0x8C, ".": 0x8D}
 KEYS.update({str(d): 0x8E + d for d in range(10)})
+
+
+class GNode(ct.Structure):
+    pass
+
+
+GNode._fields_ = [("data", ct.c_void_p), ("next", ct.POINTER(GNode)), ("prev", ct.POINTER(GNode)),
+                  ("parent", ct.POINTER(GNode)), ("children", ct.POINTER(GNode))]
+
+
+class Clock(ct.Structure):
+    _fields_ = [("year", ct.c_uint16), ("month", ct.c_uint8), ("day", ct.c_uint8), ("hours", ct.c_uint8),
+                ("minutes", ct.c_uint8), ("seconds", ct.c_uint8), ("time_format", ct.c_uint8),
+                ("date_format", ct.c_uint8), ("state", ct.c_int)]
+
+
+def nombres(arbol):
+    """Nombres de un árbol de libticalcs: raíz → carpetas → VarEntry (nombre en el byte 1024)."""
+    out = []
+    carpeta = ct.cast(arbol, ct.POINTER(GNode)).contents.children if arbol else None
+    while carpeta:
+        e = carpeta.contents.children
+        while e:
+            out.append(ct.string_at(e.contents.data + 1024, 32).split(b"\0")[0].decode(errors="replace"))
+            e = e.contents.next
+        carpeta = carpeta.contents.next
+    return out
 
 
 class Calc:
@@ -28,6 +60,10 @@ class Calc:
         lib.ticalcs_handle_new.restype = ct.c_void_p
         self.cable = ct.c_void_p(lib.ticables_handle_new(5, 1))  # USB, puerto 1
         self.calc = ct.c_void_p(lib.ticalcs_handle_new(13))  # TI84P_USB
+        # 10 s en décimas: al instalar apps la calculadora borra sectores de flash y tarda
+        # más que los 1.5 s por omisión; sin esto el envío se corta y queda una app a medias.
+        if self.cable:
+            lib.ticables_options_set_timeout(self.cable, 100)
         if not self.cable or not self.calc or lib.ticalcs_cable_attach(self.calc, self.cable):
             raise RuntimeError("Comprueba la conexión USB de la TI-84 Plus")
         # Saludo inicial: tras reconectar o encender, sin él fallan teclas y capturas.
@@ -37,12 +73,60 @@ class Calc:
     def close(self):
         self.lib.ticalcs_cable_detach(self.calc)
 
-    def send(self, path):
+    def ready(self):
         # isready negocia el tamaño de paquete DUSB; sin él, enviar desborda un búfer.
         if self.lib.ticalcs_calc_isready(self.calc):
             raise RuntimeError("La calculadora no responde: sal del programa en curso")
-        if self.lib.ticalcs_calc_send_var2(self.calc, 0, path.encode()):
+
+    def send(self, path):
+        self.ready()
+        if path.lower().endswith(".8xk"):
+            if self.lib.ticalcs_calc_send_app2(self.calc, path.encode()):
+                raise RuntimeError("No se pudo instalar " + path)
+        elif self.lib.ticalcs_calc_send_var2(self.calc, 0, path.encode()):
             raise RuntimeError("No se pudo enviar " + path)
+
+    def listar(self):
+        """(variables, apps). Debe ir sola o tras órdenes sin error: si no, la calculadora no contesta."""
+        self.ready()
+        v, a = ct.c_void_p(), ct.c_void_p()
+        if self.lib.ticalcs_calc_get_dirlist(self.calc, ct.byref(v), ct.byref(a)):
+            raise RuntimeError("No se pudo listar la memoria")
+        try:
+            return nombres(v), nombres(a)
+        finally:
+            self.lib.ticalcs_dirlist_destroy(ct.byref(v))
+            self.lib.ticalcs_dirlist_destroy(ct.byref(a))
+
+    def info(self):
+        """Texto de libticalcs con modelo, sistema, pila y memoria libre."""
+        self.ready()
+        infos = ct.create_string_buffer(65536)  # CalcInfos, de sobra
+        if self.lib.ticalcs_calc_get_version(self.calc, infos):
+            raise RuntimeError("No se pudo leer la versión")
+        texto = ct.create_string_buffer(8192)
+        self.lib.ticalcs_infos_to_string(infos, texto, len(texto))
+        return texto.value.decode(errors="replace")
+
+    def reloj(self, ahora=None):
+        """Pone fecha y hora (24 h, día/mes/año). libticalcs las escribe con una hora de desfase
+        (mktime y horario de verano), así que se lee lo escrito y se compensa la diferencia."""
+        self.ready()
+        t = (ahora or datetime.datetime.now()).replace(microsecond=0)
+        objetivo = t
+        for _ in range(2):
+            c = Clock(t.year, t.month, t.day, t.hour, t.minute, t.second, 24, 2, 1)
+            if self.lib.ticalcs_calc_set_clock(self.calc, ct.byref(c)):
+                raise RuntimeError("No se pudo poner el reloj")
+            leido = Clock()
+            if self.lib.ticalcs_calc_get_clock(self.calc, ct.byref(leido)):
+                raise RuntimeError("No se pudo leer el reloj")
+            puesto = datetime.datetime(leido.year, leido.month, leido.day, leido.hours, leido.minutes, leido.seconds)
+            desfase = round((puesto - objetivo).total_seconds() / 60) * 60  # minutos enteros
+            if not desfase:
+                return puesto
+            t -= datetime.timedelta(seconds=desfase)
+        raise RuntimeError(f"El reloj quedó en {puesto}")
 
     def key(self, name):
         # Si la tecla inicia un programa, la calculadora no confirma: no es un error.
@@ -74,6 +158,14 @@ def main(args):
         if args[0] == "send":
             for p in args[1:]:
                 calc.send(p)
+        elif args[0] == "list":
+            variables, apps = calc.listar()
+            print("Variables:", " ".join(variables) or "-")
+            print("Apps:", " ".join(apps) or "-")
+        elif args[0] == "info":
+            print(calc.info())
+        elif args[0] == "reloj":
+            print("Reloj:", calc.reloj().strftime("%Y-%m-%d %H:%M:%S"))
         elif args[0] == "keys":
             for k in args[1:]:
                 calc.key(k)

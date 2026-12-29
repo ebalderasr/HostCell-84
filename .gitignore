@@ -2,3 +2,4 @@
 .local/
 *.csv
 __pycache__/
+apps/

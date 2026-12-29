@@ -47,9 +47,23 @@ HISTORIAL
         concatenar ""; ERR:SYNTAX por una lista dentro de otra.
         Leer la RAM con un programa en marcha lo interrumpe; una
         vez se borró la RAM (solo había datos de prueba).
+[Hecho] HostCell-84 como kit completo (29 dic 2026). La RAM apareció
+        borrada (reloj en 2001-01-01 00:32, sin HOSTCELL ni datos).
+        En vez de programar álgebra desde cero se instalan apps de TI:
+        PlySmlt2 (2.º grado y sistemas), SciTools (unidades, cifras
+        significativas), Periodic y CtlgHelp. apps.json las fija con
+        URL y SHA-256; ./instalar las baja, instala las que faltan,
+        reenvía HOSTCELL y pone el reloj; ./preparar regenera .local
+        desde los paquetes de Ubuntu. Las matrices ya vienen en el OS.
+        Verificado: menú APPS, PlySmlt2 y SciTools abren; reloj en
+        MODE coincide con la PC; segunda corrida no reinstala nada.
+        Incidentes: el primer envío de app se cortó (timeout de 1.5 s
+        mientras la calculadora borraba flash); con 10 s funciona.
+        set_clock de libticalcs escribía una hora de menos: se lee
+        lo escrito y se compensa. Tras get_version o get_dirlist,
+        isready no contesta en la misma conexión: una por orden.
 
 PENDIENTE
-[ ] Configurar el reloj (MODE > SET CLOCK): marca 2001-01-01.
 [ ] Probar CALCULAR PASE, DEL, flechas y CLEAR en uso real.
 [ ] Probar la hoja con datos reales tecleados en STAT 1.
 

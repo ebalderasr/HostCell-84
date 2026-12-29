@@ -1,0 +1,45 @@
+{
+  "programas": ["HOSTCELL.8xp"],
+  "apps": [
+    {
+      "nombre": "PlySmlt2",
+      "archivo": "polysmlt.8xk",
+      "url": "https://education.ti.com/-/media/polysmlt.8xk",
+      "sha256": "0e760c774fc57a01895125e5a391663d2044bec0ce9fc4ed2759fa23a144a461",
+      "incluir": true,
+      "para": "Raíces de polinomios hasta grado 10 (ecuaciones de 2.º grado) y sistemas de hasta 10 ecuaciones"
+    },
+    {
+      "nombre": "SciTools",
+      "archivo": "scitools.8xk",
+      "url": "https://education.ti.com/-/media/scitools.8xk",
+      "sha256": "284e357e9d18666717020ea0fd940c4964e04a624be1b20d8e1ee11302cd7f1a",
+      "incluir": true,
+      "para": "Conversión de unidades, constantes físicas, cifras significativas, asistente de datos y gráficas, vectores"
+    },
+    {
+      "nombre": "Periodic",
+      "archivo": "periodic.8xk",
+      "url": "https://education.ti.com/-/media/periodic.8xk",
+      "sha256": "92634c961cdbd216208fe83dee2ef41c682647e4f65bbf032292d6ac09a2825c",
+      "incluir": true,
+      "para": "Tabla periódica con masas atómicas, para pesos moleculares y soluciones"
+    },
+    {
+      "nombre": "CtlgHelp",
+      "archivo": "ctlghelp.8xk",
+      "url": "https://education.ti.com/-/media/ctlghelp.8xk",
+      "sha256": "23e381d66794da85b2d926686e85f5e15177c520005f03a173690b4def9c4e8e",
+      "incluir": true,
+      "para": "Ayuda de sintaxis: en CATALOG o en un menú, pulsa + sobre un comando"
+    },
+    {
+      "nombre": "CelSheet",
+      "archivo": "celsheet.8xk",
+      "url": "https://education.ti.com/-/media/celsheet.8xk",
+      "sha256": "057e28ce5f088d17f0db726760a900ca6c033f7e5726ada3ed33781b88180beb",
+      "incluir": false,
+      "para": "Hoja de cálculo con fórmulas por celda (opcional: ocupa 106 KB y la hoja de HOSTCELL cubre lo básico)"
+    }
+  ]
+}

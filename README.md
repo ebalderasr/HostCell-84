@@ -1,16 +1,50 @@
 # HostCell-84 · 2.0
 
-**HOSTCELL** es un solo programa en TI-BASIC para el cultivo celular de rutina. Corre en una TI-84 Plus monocromática (probado con OS 2.55). Toma las fórmulas de [CellSplit](https://github.com/ebalderasr/CellSplit) y [PulseGrowth](https://github.com/ebalderasr/PulseGrowth). Tiene cuatro apps y un visor de lo guardado. Guardar es opcional, para que la calculadora no se llene.
+Kit de bolsillo para bioingeniería en una TI-84 Plus monocromática (probado con OS 2.55). El núcleo es **HOSTCELL**, un programa propio en TI-BASIC para el cultivo celular de rutina. Lo acompañan apps oficiales de Texas Instruments para el resto del trabajo: ecuaciones, unidades, química y ayuda. Este repositorio deja una calculadora vacía o nueva igual que la original con un solo comando.
+
+| En la calculadora | Origen | Para qué |
+|---|---|---|
+| **HOSTCELL** (PRGM) | este repositorio | Conteo y pase, alimentación, cinética y hoja de cultivo |
+| **PlySmlt2** (APPS) | TI | Ecuaciones de 2.º grado (y polinomios hasta grado 10) y sistemas de hasta 10 ecuaciones |
+| **SciTools** (APPS) | TI | Conversión de unidades, constantes, cifras significativas, asistente de datos y gráficas |
+| **Periodic** (APPS) | TI | Tabla periódica con masas atómicas |
+| **CtlgHelp** (APPS) | TI | Ayuda de sintaxis de cualquier comando |
+| Matrices, Solver, estadística | ya vienen en el sistema | Ver [Herramientas de la calculadora](#herramientas-de-la-calculadora) |
+
+HOSTCELL toma las fórmulas de [CellSplit](https://github.com/ebalderasr/CellSplit) y [PulseGrowth](https://github.com/ebalderasr/PulseGrowth). Tiene cuatro apps y un visor de lo guardado. Guardar es opcional, para que la calculadora no se llene.
 
 ![Menú principal](capturas/menu.png)
 
 ## Instalación
 
+### Todo, desde Ubuntu (recomendado)
+
+Con la calculadora encendida, en la pantalla principal y conectada por USB:
+
+```sh
+./preparar    # solo la primera vez en cada PC: bibliotecas de TiLP y tivars en .local/
+./instalar    # apps de TI, HOSTCELL y el reloj
+```
+
+`./instalar` baja las apps de education.ti.com a `apps/` y comprueba su huella SHA-256 contra [`apps.json`](apps.json). Instala solo las que falten, unos 10 s por app, y siempre reenvía HOSTCELL. Las listas con datos no se tocan. Al final pone fecha y hora de la PC (24 h, día/mes/año) y muestra la memoria libre. Se puede repetir sin riesgo.
+
+- `./instalar --todo` añade **CellSheet**, una hoja de cálculo de 106 KB. Es opcional: la hoja de HOSTCELL cubre lo básico.
+- Las apps de TI no están en Git porque su licencia no permite redistribuirlas. Descargarlas implica aceptar la [licencia de TI](https://education.ti.com/en/software/details/en/8F4407F7482A4E92819F96EB8F998E2F/83sciencetoolsforti83plus.html).
+- Para agregar otra app, añádela a `apps.json` con su URL y su SHA-256.
+
+En Ubuntu de escritorio el USB funciona sin sudo. Si en otra distribución sale «Comprueba la conexión USB», falta una regla udev para el dispositivo `0451:e003`.
+
+### Solo HOSTCELL, desde Windows o macOS
+
 1. Descarga [`HOSTCELL.8xp`](HOSTCELL.8xp).
-2. Pásalo a la calculadora con el cable USB y [TI Connect CE](https://education.ti.com/en/products/computer-software/ti-connect-ce-sw) (Windows o macOS) o [TiLP](https://github.com/debrouxl/tilp_and_gfm) (Linux).
+2. Pásalo a la calculadora con [TI Connect CE](https://education.ti.com/en/products/computer-software/ti-connect-ce-sw).
 3. En la calculadora: PRGM → HOSTCELL → ENTER → ENTER.
 
-Necesita unos 8 KB de RAM libres. Funciona en la TI-84 Plus y la TI-84 Plus Silver Edition monocromáticas. No está probado en los modelos a color (CSE/CE).
+Necesita unos 8 KB de RAM libres. Funciona en la TI-84 Plus y la TI-84 Plus Silver Edition monocromáticas. No está probado en los modelos a color (CSE/CE), que además usan otras versiones de las apps.
+
+### Si se borra la RAM
+
+Un borrado de RAM (pilas, reinicio, error grave) quita HOSTCELL, sus datos y el reloj, pero **no** las apps, que viven en la flash. Basta con `./instalar` otra vez. Exporta los datos a CSV con frecuencia (ver [Exportar a CSV](#exportar-a-csv-ubuntu)).
 
 ## Cómo se meten los datos
 
@@ -24,7 +58,7 @@ Todas las apps usan el mismo formulario:
 - **-1 = no medido.**
 - **Xv siempre en ×10⁶ células/mL.**
 
-## Apps
+## Apps de HOSTCELL
 
 | Opción | Campos | Resultado |
 |---|---|---|
@@ -52,6 +86,43 @@ Positivo = consumo; negativo = producción. El lactato y el glutamato suelen sal
 La unidad de tiempo de la hoja (horas o días) se cambia en el mismo menú. μ e IVCD salen en esa unidad; las q siempre en pmol/cél/d y qP en pg/cél/d.
 
 ![Gráfica de la hoja](capturas/hoja_grafica.png)
+
+## Herramientas de la calculadora
+
+Guía rápida para quien no ha usado la TI-84 Plus más allá de lo básico. `2nd` es la tecla amarilla y `ALPHA` la verde.
+
+### Ecuación de 2.º grado (PlySmlt2)
+
+APPS → **PlySmlt2** → ENTER → 1 POLY ROOT FINDER. En ORDER elige 2 y pulsa NEXT (tecla GRAPH). Teclea a, b y c de ax² + bx + c = 0 y pulsa SOLVE (GRAPH). Da las dos raíces, también complejas si las hay. Para un polinomio de grado mayor, cambia ORDER (hasta 10).
+
+### Sistema de ecuaciones (PlySmlt2)
+
+APPS → **PlySmlt2** → 2 SIMULT EQN SOLVER. Elige el número de ecuaciones y de incógnitas y pulsa NEXT. Llena los coeficientes y el lado derecho y pulsa SOLVE. Si el sistema no tiene solución única, lo dice; con infinitas soluciones da la forma general. Admite hasta 10 ecuaciones.
+
+### Matrices (ya vienen en el sistema)
+
+1. `2nd` `x⁻¹` (MATRIX) → EDIT → 1 [A]. Teclea filas × columnas y los valores; sal con `2nd` MODE (QUIT).
+2. En la pantalla principal, saca [A] con `2nd` `x⁻¹` → 1 y opera:
+
+| Operación | Se escribe | Menú |
+|---|---|---|
+| Suma, resta, producto | `[A]+[B]`, `[A]-[B]`, `[A][B]` | — |
+| Inversa | `[A]⁻¹` | tecla `x⁻¹` |
+| Determinante | `det([A])` | MATRIX → MATH → 1 |
+| Transpuesta | `[A]ᵀ` | MATRIX → MATH → 2 |
+| Forma escalonada reducida | `rref([A])` | MATRIX → MATH → B |
+| Matriz identidad n×n | `identity(n)` | MATRIX → MATH → 5 |
+
+Con MATH → 1 ►Frac al final, el resultado sale en fracciones: `[A]⁻¹►Frac`. Un sistema Ax = b también se resuelve como `[A]⁻¹[B]`, con b en [B] como una columna.
+
+### Otras
+
+- **Solver** (MATH → B; o MATH y ↑, que salta a la última opción): despeja cualquier variable de una ecuación, por ejemplo C1V1 = C2V2. Escribe `0 = C*V-D*W`, pon los valores conocidos y, con el cursor en la incógnita, pulsa `ALPHA` ENTER (SOLVE).
+- **SciTools** (APPS): 2 UNIT CONVERTER para unidades (masa, volumen, temperatura, presión, concentración…); 1 SIG-FIG CALCULATOR para operar respetando cifras significativas; 3 DATA/GRAPHS WIZARD para regresiones guiadas.
+- **Periodic** (APPS): busca un elemento por nombre, símbolo o número y muestra su masa atómica, para calcular pesos moleculares.
+- **CtlgHelp** (APPS → CtlgHelp → ENTER una vez para activarla): en CATALOG (`2nd` 0) o en cualquier menú, coloca el cursor sobre un comando y pulsa `+`. Aparece su sintaxis y, con ENTER, la pega en la pantalla.
+- **Estadística**: STAT → EDIT para listas; STAT → CALC → 4 LinReg(ax+b) para regresión lineal, por ejemplo una curva estándar de Bradford. Para ver r y r², activa DiagnosticOn: MODE → página 2 → STAT DIAGNOSTICS → ON.
+- **Finance** (APPS → 1, ya viene): valor del dinero en el tiempo.
 
 ## Fórmulas
 
@@ -84,11 +155,12 @@ La unidad de tiempo de la hoja (horas o días) se cambia en el mismo menú. μ e
 
 Crea, solo si tienen datos: `_hoja.csv` (con el nombre de la clona y las columnas calculadas), `_conteos.csv`, `_alimentaciones.csv` y `_cineticas.csv`. Lo no medido queda vacío. Nunca sobrescribe un archivo existente.
 
-Los datos viven en RAM: exporta antes de cambiar pilas. Para que la fecha y la hora de los registros sean correctas, configura el reloj en MODE → SET CLOCK (ahora marca 2001).
+Los datos viven en RAM: exporta antes de cambiar pilas. La fecha y la hora de los registros vienen del reloj, que `./instalar` (o `./ti reloj`) pone con la hora de la PC. A mano se cambia en MODE → página 2 → SET CLOCK.
 
 ## Memoria y variables
 
-- HOSTCELL ocupa unos 8 KB; quedan unos 15 KB libres.
+- HOSTCELL ocupa unos 8 KB de RAM; quedan unos 15 KB libres.
+- Las cuatro apps ocupan 112 KB de la flash; quedan 368 KB. PlySmlt2 guarda su configuración en la variable PolyCnfg (RAM).
 - Cada registro guardado ocupa 10 o 12 números (unos 110 bytes). Cada fila de la hoja ocupa unos 140 bytes, contando las columnas calculadas.
 - **Listas:** ʟHCS (valores recordados), ʟHCN, ʟHAL y ʟHKI (registros guardados), y las de la hoja: ʟCLONA, ʟT, ʟXV, ʟGLC, ʟLAC, ʟGLN, ʟGLU, ʟPROT, ʟMU, ʟIVCD, ʟQGLC, ʟQLAC, ʟQGLN, ʟQGLU y ʟQP.
 - **Temporales:** ʟHZF, ʟHZR, ʟHZC, ʟHZU, ʟHZV y ʟHZW (se borran al salir con 6), las letras A–Z, θ y Str0–Str2.
@@ -102,9 +174,10 @@ python3 -m venv .venv
 ```
 
 - `build.py` compila y avisa de errores que la calculadora solo daría al ejecutar. En OS 2.55, concatenar el texto vacío `""` da ERR:INVALID DIM y una lista dentro de otra da ERR:SYNTAX. Además, un token de modelos a color hace que el envío falle con el error USB 0x31.
-- `./ti send HOSTCELL.8xp` envía el programa, `./ti keys PRGM 1 ENTER` pulsa teclas y `./ti screen x.png` captura la pantalla.
+- `./ti send HOSTCELL.8xp` envía el programa (o instala una app `.8xk`), `./ti list` lista variables y apps, `./ti info` muestra sistema y memoria, `./ti reloj` pone la hora, `./ti keys PRGM 1 ENTER` pulsa teclas y `./ti screen x.png` captura la pantalla.
+- Para libticalcs, cada orden va en su propia conexión: tras leer la versión o la lista, `isready` deja de contestar. Al instalar apps, la calculadora pide pausas de varios segundos para borrar flash; por eso `ti.py` espera hasta 10 s (con 1.5 s se corta y deja la app a medias). `ticalcs_calc_set_clock` escribe una hora de menos en México; `reloj()` lee lo escrito y compensa.
 - El control remoto funciona en la pantalla principal y en Menu, Input y Pause. No funciona en los formularios (esperan teclas con getKey). Leer la RAM o capturar la pantalla mientras corre un formulario interrumpe el programa, y una vez borró la RAM. Por eso los formularios se prueban a mano.
-- La instalación local de libticalcs está en `.local`, excluida de Git.
+- La instalación local de libticalcs y tivars está en `.local`, excluida de Git. `./preparar` la regenera desde los paquetes de Ubuntu (`libticalcs2-13` y compañía) y PyPI.
 
 Las versiones anteriores (HOSTCELL 0.2, HCREG y CULTIVO) están en `anterior/`.
 
@@ -112,6 +185,7 @@ Las versiones anteriores (HOSTCELL 0.2, HCREG y CULTIVO) están en `anterior/`.
 
 - [TI Toolkit tivars_lib_py](https://github.com/TI-Toolkit/tivars_lib_py) para la tokenización y los archivos 8xp/8xl.
 - [TiLP/tilibs](https://github.com/debrouxl/tilibs) para la transferencia, las teclas remotas y las capturas USB.
+- Apps de [Texas Instruments](https://education.ti.com) para TI-83 Plus/TI-84 Plus: PlySmlt2, Science Tools, Periodic Table, Catalog Help y CellSheet.
 
 ## Licencia
 

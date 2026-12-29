@@ -1,0 +1,16 @@
+#!/bin/bash
+# Prepara .local/ en una PC nueva con Ubuntu, sin sudo: las bibliotecas de TiLP
+# (libticalcs y compañía) salen de los paquetes de Ubuntu y tivars de PyPI.
+# Uso: ./preparar [destino]   (por omisión, .local/ junto a este script)
+set -eu
+base="$(dirname "$(realpath "$0")")"
+destino="$(realpath -m "${1:-$base/.local}")"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+apt-get download libticalcs2-13 libticables2-8 libtifiles2-11 libticonv9
+for d in *.deb; do dpkg-deb -x "$d" raiz; done
+mkdir -p "$destino/lib"
+cp -a raiz/usr/lib/*/lib*.so.* "$destino/lib/"
+python3 -m pip install --quiet --target "$destino/python" -r "$base/requirements.txt"
+echo "Listo: $destino"
