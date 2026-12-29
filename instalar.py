@@ -5,17 +5,21 @@ Uso (desde el proyecto, con la calculadora en la pantalla principal):
   ./instalar --todo    también las apps opcionales (CellSheet)
   ./instalar --bajar   solo descarga las apps a apps/, sin tocar la calculadora
 
-Las apps se bajan de education.ti.com a apps/ (fuera de Git: su licencia no permite
-redistribuirlas) y se comprueba su SHA-256. Las que ya están instaladas no se reenvían.
+Las apps se bajan de education.ti.com y ticalc.org a apps/ (fuera de Git: no son
+nuestras para redistribuirlas) y se comprueba su SHA-256. Las que ya están instaladas no se reenvían.
 Los programas siempre se reenvían, para dejar la versión del repositorio; las listas
-con datos no se tocan.
+con datos no se tocan. Si zStart está instalado, los programas van archivados (flash).
 """
 import hashlib
 import json
 import re
 import sys
+import tempfile
 import urllib.request
+import zipfile
 from pathlib import Path
+
+from tivars import TIProgram
 
 from ti import Calc
 
@@ -23,14 +27,28 @@ BASE = Path(__file__).resolve().parent
 APPS = BASE / "apps"
 
 
-def bajar(app):
-    ruta = APPS / app["archivo"]
+def descargar(url, ruta, sha256):
     if not ruta.exists():
-        print("Descargando", app["nombre"], "de", app["url"])
+        print("Descargando", url)
         APPS.mkdir(exist_ok=True)
-        with urllib.request.urlopen(app["url"], timeout=120) as r:
-            datos = r.read()
-        ruta.write_bytes(datos)
+        with urllib.request.urlopen(url, timeout=120) as r:
+            ruta.write_bytes(r.read())
+    if hashlib.sha256(ruta.read_bytes()).hexdigest() != sha256:
+        ruta.unlink()
+        raise SystemExit(f"{ruta.name}: el archivo no coincide con apps.json (SHA-256). Se borró.")
+
+
+def bajar(app):
+    """Deja el .8xk en apps/. Algunas apps vienen dentro de un zip ("miembro")."""
+    ruta = APPS / app["archivo"]
+    if "miembro" not in app:
+        descargar(app["url"], ruta, app["sha256"])
+        return ruta
+    if not ruta.exists():
+        zipruta = APPS / app["url"].rsplit("/", 1)[1]
+        descargar(app["url"], zipruta, app["sha256_zip"])
+        with zipfile.ZipFile(zipruta) as z:
+            ruta.write_bytes(z.read(app["miembro"]))
     if hashlib.sha256(ruta.read_bytes()).hexdigest() != app["sha256"]:
         ruta.unlink()
         raise SystemExit(f"{ruta.name}: el archivo no coincide con apps.json (SHA-256). Se borró.")
@@ -72,9 +90,19 @@ def main(args):
     for a in faltan:
         print("Instalando", a["nombre"], "(unos 10 s)…")
         con("send", str(rutas[a["nombre"]]))
-    for p in manifiesto["programas"]:
-        print("Enviando", p)
-        con("send", str(BASE / p))
+    # Con zStart ("Run from home") los programas corren archivados: viven en la flash,
+    # sobreviven a un borrado de RAM y dejan la RAM para los datos.
+    archivar = "zStart" in instaladas + [a["nombre"] for a in faltan]
+    with tempfile.TemporaryDirectory() as tmp:
+        for p in manifiesto["programas"]:
+            ruta = BASE / p
+            if archivar:
+                prog = TIProgram.open(str(ruta))
+                prog.archived = True
+                ruta = Path(tmp) / p
+                prog.save(str(ruta))
+            print("Enviando", p, "(archivado)" if archivar else "")
+            con("send", str(ruta))
     print("Reloj:", con("reloj").strftime("%Y-%m-%d %H:%M"), "(24 h, día/mes/año)")
     variables, instaladas = con("listar")
     ram, flash = memoria(con("info"))

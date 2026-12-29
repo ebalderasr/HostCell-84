@@ -62,8 +62,17 @@ HISTORIAL
         set_clock de libticalcs escribía una hora de menos: se lee
         lo escrito y se compensa. Tras get_version o get_dirlist,
         isready no contesta en la misma conexión: una por orden.
+[Hecho] zStart y zChem (29 dic 2026). zStart 1.3.013 (ticalc.org)
+        con Install, Catalog Help, Diagnostic On y Run from home,
+        configurados a mano (su menú no atiende USB). No se activó
+        Run on RAM Clear (parchea el OS). zChem encadenado como
+        parser hook. ./instalar envía HOSTCELL archivado si zStart
+        está instalado: RAM libre de 15 a 23 KB. Verificado:
+        *HOSTCELL corre desde PRGM, crea sus listas y sale; exportar
+        funciona. Tras un borrado de RAM hay que abrir zStart una vez.
 
 PENDIENTE
+[ ] Probar zChem en la pantalla principal (?CuSO4? = 159.61).
 [ ] Probar CALCULAR PASE, DEL, flechas y CLEAR en uso real.
 [ ] Probar la hoja con datos reales tecleados en STAT 1.
 

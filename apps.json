@@ -1,5 +1,7 @@
 {
-  "programas": ["HOSTCELL.8xp"],
+  "programas": [
+    "HOSTCELL.8xp"
+  ],
   "apps": [
     {
       "nombre": "PlySmlt2",
@@ -40,6 +42,26 @@
       "sha256": "057e28ce5f088d17f0db726760a900ca6c033f7e5726ada3ed33781b88180beb",
       "incluir": false,
       "para": "Hoja de cálculo con fórmulas por celda (opcional: ocupa 106 KB y la hoja de HOSTCELL cubre lo básico)"
+    },
+    {
+      "nombre": "zStart",
+      "archivo": "zstart.8xk",
+      "url": "https://ticalc.org/pub/83plus/flash/programs/zstart.zip",
+      "sha256_zip": "7a1b7c69c85030b412bb6ea11ae71ac608b9882a9de3ab7dbef1faf69519c5e9",
+      "miembro": "zStart 1.3.013/zstart 1.3.013.8xk",
+      "sha256": "c61da45944efbab9f175240a06282fbb8e1508535f7ccfccca2495736001aa65",
+      "incluir": true,
+      "para": "De la comunidad (Brian Coventry). Corre programas archivados: HOSTCELL vive en la flash y sobrevive a un borrado de RAM"
+    },
+    {
+      "nombre": "zChem",
+      "archivo": "zchem.8xk",
+      "url": "https://ticalc.org/pub/83plus/flash/programs/zstart.zip",
+      "sha256_zip": "7a1b7c69c85030b412bb6ea11ae71ac608b9882a9de3ab7dbef1faf69519c5e9",
+      "miembro": "zStart 1.3.013/Extras/zChem/zChem.8xk",
+      "sha256": "85c02c3e419beab353aa3bf361b6c7314a97bb7c390bbae2a53e269a8a52113e",
+      "incluir": true,
+      "para": "De la comunidad (viene con zStart). Masa molar de una fórmula en la pantalla principal: ?CuSO4? = 159.61"
     }
   ]
 }

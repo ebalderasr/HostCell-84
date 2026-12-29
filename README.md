@@ -1,6 +1,6 @@
 # HostCell-84 · 2.0
 
-Kit de bolsillo para bioingeniería en una TI-84 Plus monocromática (probado con OS 2.55). El núcleo es **HOSTCELL**, un programa propio en TI-BASIC para el cultivo celular de rutina. Lo acompañan apps oficiales de Texas Instruments para el resto del trabajo: ecuaciones, unidades, química y ayuda. Este repositorio deja una calculadora vacía o nueva igual que la original con un solo comando.
+Kit de bolsillo para bioingeniería en una TI-84 Plus monocromática (probado con OS 2.55). El núcleo es **HOSTCELL**, un programa propio en TI-BASIC para el cultivo celular de rutina. Lo acompañan apps ya existentes, oficiales de Texas Instruments y de la comunidad, para el resto del trabajo: ecuaciones, unidades, química y ayuda. Este repositorio deja una calculadora vacía o nueva igual que la original con un solo comando.
 
 | En la calculadora | Origen | Para qué |
 |---|---|---|
@@ -9,6 +9,8 @@ Kit de bolsillo para bioingeniería en una TI-84 Plus monocromática (probado co
 | **SciTools** (APPS) | TI | Conversión de unidades, constantes, cifras significativas, asistente de datos y gráficas |
 | **Periodic** (APPS) | TI | Tabla periódica con masas atómicas |
 | **CtlgHelp** (APPS) | TI | Ayuda de sintaxis de cualquier comando |
+| **zStart** (APPS) | comunidad ([ticalc.org](https://ticalc.org/archives/files/fileinfo/429/42907.html)) | Corre programas archivados: HOSTCELL vive en la flash y deja la RAM para datos |
+| **zChem** (APPS) | comunidad (viene con zStart) | Masa molar de una fórmula: `?CuSO4?` da 159.61 |
 | Matrices, Solver, estadística | ya vienen en el sistema | Ver [Herramientas de la calculadora](#herramientas-de-la-calculadora) |
 
 HOSTCELL toma las fórmulas de [CellSplit](https://github.com/ebalderasr/CellSplit) y [PulseGrowth](https://github.com/ebalderasr/PulseGrowth). Tiene cuatro apps y un visor de lo guardado. Guardar es opcional, para que la calculadora no se llene.
@@ -26,13 +28,28 @@ Con la calculadora encendida, en la pantalla principal y conectada por USB:
 ./instalar    # apps de TI, HOSTCELL y el reloj
 ```
 
-`./instalar` baja las apps de education.ti.com a `apps/` y comprueba su huella SHA-256 contra [`apps.json`](apps.json). Instala solo las que falten, unos 10 s por app, y siempre reenvía HOSTCELL. Las listas con datos no se tocan. Al final pone fecha y hora de la PC (24 h, día/mes/año) y muestra la memoria libre. Se puede repetir sin riesgo.
+`./instalar` baja las apps de education.ti.com y ticalc.org a `apps/` y comprueba su huella SHA-256 contra [`apps.json`](apps.json). Instala solo las que falten, unos 10 s por app, y siempre reenvía HOSTCELL; si zStart está instalado, lo envía archivado (a la flash). Las listas con datos no se tocan. Al final pone fecha y hora de la PC (24 h, día/mes/año) y muestra la memoria libre. Se puede repetir sin riesgo.
 
 - `./instalar --todo` añade **CellSheet**, una hoja de cálculo de 106 KB. Es opcional: la hoja de HOSTCELL cubre lo básico.
-- Las apps de TI no están en Git porque su licencia no permite redistribuirlas. Descargarlas implica aceptar la [licencia de TI](https://education.ti.com/en/software/details/en/8F4407F7482A4E92819F96EB8F998E2F/83sciencetoolsforti83plus.html).
+- Las apps no están en Git: no son nuestras para redistribuirlas. Descargarlas implica aceptar la [licencia de TI](https://education.ti.com/en/software/details/en/8F4407F7482A4E92819F96EB8F998E2F/83sciencetoolsforti83plus.html).
 - Para agregar otra app, añádela a `apps.json` con su URL y su SHA-256.
 
 En Ubuntu de escritorio el USB funciona sin sudo. Si en otra distribución sale «Comprueba la conexión USB», falta una regla udev para el dispositivo `0451:e003`.
+
+### Configurar zStart (una vez por calculadora, a mano)
+
+zStart no atiende el USB mientras muestra su menú, así que esto se hace con las teclas. Su configuración queda archivada y sobrevive a un borrado de RAM.
+
+1. APPS → **zStart**. **Install** → Yes (interruptor general).
+2. **Catalog Help** → activado (evita que se trabe CtlgHelp).
+3. **Set defaults** → **Diagnostic** On (r y r² en las regresiones) → Back.
+4. **Next** → **Program settings** → **Run from home** → Yes. Esto permite correr programas archivados.
+5. **Quit**.
+6. APPS → **zChem** (se instala y sale). APPS → zStart → Next → Program settings → **Parser chain** → ENTER: debe mostrar «zChem». Quit.
+
+**No uses «Run on RAM Clear»**: parchea el sistema operativo. Si la calculadora no arranca bien, enciéndela manteniendo **VARS** y zStart no hará nada.
+
+Después corre `./instalar` otra vez para que HOSTCELL pase a la flash. En PRGM aparece como `*HOSTCELL`; se ejecuta igual (PRGM → HOSTCELL → ENTER → ENTER).
 
 ### Solo HOSTCELL, desde Windows o macOS
 
@@ -44,7 +61,11 @@ Necesita unos 8 KB de RAM libres. Funciona en la TI-84 Plus y la TI-84 Plus Silv
 
 ### Si se borra la RAM
 
-Un borrado de RAM (pilas, reinicio, error grave) quita HOSTCELL, sus datos y el reloj, pero **no** las apps, que viven en la flash. Basta con `./instalar` otra vez. Exporta los datos a CSV con frecuencia (ver [Exportar a CSV](#exportar-a-csv-ubuntu)).
+Un borrado de RAM (pilas, reinicio, error grave) quita los datos de HOSTCELL (sus listas) y el reloj. **No** quita las apps, la configuración de zStart ni HOSTCELL archivado, que viven en la flash. Después de un borrado:
+
+1. Abre APPS → **zStart** → **Quit** una vez: reactiva «Run from home», sin el que un programa archivado no corre.
+2. Abre APPS → **zChem** una vez si vas a usar masas molares.
+3. Si tienes la PC a mano, `./instalar` pone el reloj y repone lo que falte. Exporta los datos a CSV con frecuencia (ver [Exportar a CSV](#exportar-a-csv-ubuntu)).
 
 ## Cómo se meten los datos
 
@@ -122,6 +143,7 @@ Con MATH → 1 ►Frac al final, el resultado sale en fracciones: `[A]⁻¹►Fr
 - **Periodic** (APPS): busca un elemento por nombre, símbolo o número y muestra su masa atómica, para calcular pesos moleculares.
 - **CtlgHelp** (APPS → CtlgHelp → ENTER una vez para activarla): en CATALOG (`2nd` 0) o en cualquier menú, coloca el cursor sobre un comando y pulsa `+`. Aparece su sintaxis y, con ENTER, la pega en la pantalla.
 - **Estadística**: STAT → EDIT para listas; STAT → CALC → 4 LinReg(ax+b) para regresión lineal, por ejemplo una curva estándar de Bradford. Para ver r y r², activa DiagnosticOn: MODE → página 2 → STAT DIAGNOSTICS → ON.
+- **zChem**: en la pantalla principal, escribe la fórmula entre signos `?` (ALPHA y `(-)`) y pulsa ENTER: `?CuSO4?` → 159.61, `?C6H12O6?` → 180.16. Admite paréntesis: `?Fe3(PO4)2?`. El resultado queda en Ans: tras `?NaCl?`, `Ans*0.15` da los g/L de NaCl 150 mM (8.77).
 - **Finance** (APPS → 1, ya viene): valor del dinero en el tiempo.
 
 ## Fórmulas
@@ -159,8 +181,8 @@ Los datos viven en RAM: exporta antes de cambiar pilas. La fecha y la hora de lo
 
 ## Memoria y variables
 
-- HOSTCELL ocupa unos 8 KB de RAM; quedan unos 15 KB libres.
-- Las cuatro apps ocupan 112 KB de la flash; quedan 368 KB. PlySmlt2 guarda su configuración en la variable PolyCnfg (RAM).
+- HOSTCELL ocupa unos 8 KB. Archivado con zStart no gasta RAM: quedan unos 23 KB libres para datos (15 KB si va en RAM).
+- Las seis apps y HOSTCELL archivado ocupan 152 KB de la flash; quedan 328 KB. PlySmlt2 guarda su configuración en la variable PolyCnfg (RAM).
 - Cada registro guardado ocupa 10 o 12 números (unos 110 bytes). Cada fila de la hoja ocupa unos 140 bytes, contando las columnas calculadas.
 - **Listas:** ʟHCS (valores recordados), ʟHCN, ʟHAL y ʟHKI (registros guardados), y las de la hoja: ʟCLONA, ʟT, ʟXV, ʟGLC, ʟLAC, ʟGLN, ʟGLU, ʟPROT, ʟMU, ʟIVCD, ʟQGLC, ʟQLAC, ʟQGLN, ʟQGLU y ʟQP.
 - **Temporales:** ʟHZF, ʟHZR, ʟHZC, ʟHZU, ʟHZV y ʟHZW (se borran al salir con 6), las letras A–Z, θ y Str0–Str2.
@@ -186,6 +208,7 @@ Las versiones anteriores (HOSTCELL 0.2, HCREG y CULTIVO) están en `anterior/`.
 - [TI Toolkit tivars_lib_py](https://github.com/TI-Toolkit/tivars_lib_py) para la tokenización y los archivos 8xp/8xl.
 - [TiLP/tilibs](https://github.com/debrouxl/tilibs) para la transferencia, las teclas remotas y las capturas USB.
 - Apps de [Texas Instruments](https://education.ti.com) para TI-83 Plus/TI-84 Plus: PlySmlt2, Science Tools, Periodic Table, Catalog Help y CellSheet.
+- [zStart y zChem](https://ticalc.org/archives/files/fileinfo/429/42907.html), de Brian Coventry (thepenguin77), versión 1.3.013.
 
 ## Licencia
 
