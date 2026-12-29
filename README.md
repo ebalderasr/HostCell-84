@@ -112,3 +112,7 @@ Las versiones anteriores (HOSTCELL 0.2, HCREG y CULTIVO) están en `anterior/`.
 
 - [TI Toolkit tivars_lib_py](https://github.com/TI-Toolkit/tivars_lib_py) para la tokenización y los archivos 8xp/8xl.
 - [TiLP/tilibs](https://github.com/debrouxl/tilibs) para la transferencia, las teclas remotas y las capturas USB.
+
+## Licencia
+
+[MIT](LICENSE).
