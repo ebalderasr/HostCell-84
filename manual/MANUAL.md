@@ -21,7 +21,7 @@ Las pantallas son capturas reales de la calculadora.
 | [APPS]{.k} | **Periodic** | Tabla periódica con masas atómicas |
 | [APPS]{.k} | **CtlgHelp** | Ayuda de sintaxis de cualquier comando |
 | [APPS]{.k} | **zStart** | Permite correr HOSTCELL desde la memoria flash |
-| [APPS]{.k} | **zChem** | Masa molar de una fórmula química en la pantalla principal |
+| [APPS]{.k} | **zChem** | Masa molar de una fórmula química en la pantalla principal (se turna con HOSTCELL) |
 | Sistema | Matrices, Solver, estadística | Ya vienen en la calculadora |
 
 ::: pantallas
@@ -185,9 +185,35 @@ Ejemplo, dilución **C1V1 = C2V2**: ¿cuánto stock de 200 mM para 50 mL a 4 mM?
 
 El Solver recuerda la ecuación; para otra, borra la línea con [↑]{.k} hasta `eqn:` y [CLEAR]{.k}.
 
+# Derivadas, integrales y sumatorias
+
+La TI-84 Plus las calcula **numéricamente** en un punto o en un intervalo, con unos 10 dígitos. No da la fórmula de la derivada ni de la integral: eso requiere un álgebra simbólica, que esta calculadora no tiene (ver la nota al final).
+
+| Necesito | Teclas | Ejemplo |
+|---|---|---|
+| Derivada en un punto | [MATH]{.k} → **8** nDeriv( | d/dx(X²) en X = 3 → 6 |
+| Integral definida | [MATH]{.k} → **9** fnInt( | ∫ X² dX de 0 a 3 → 9 |
+| Sumatoria | [MATH]{.k} → **0** Σ( | Σ de K = 1 a 10 de K → 55 |
+
+Con la pantalla en **MathPrint** (la de fábrica) aparece una plantilla con recuadros: escribe la función en uno y muévete al siguiente con las flechas. Dentro de un programa o en modo CLASSIC se escribe en una línea: `nDeriv(X²,X,3)`, `fnInt(X²,X,0,3)`. La variable X sale con la tecla [X,T,θ,n]{.k}.
+
+**Sobre una gráfica:** escribe la función en [Y=]{.k}, pulsa [GRAPH]{.k} y luego [2nd]{.k} [TRACE]{.k} (CALC):
+
+- **6 dy/dx**: muévete al punto con las flechas o teclea el valor de X y pulsa [ENTER]{.k}.
+- **7 ∫f(x)dx**: teclea el límite inferior, [ENTER]{.k}, el superior, [ENTER]{.k}. Sombrea el área y da su valor.
+- **2 zero**, **3 minimum**, **4 maximum**, **5 intersect**: raíces, extremos y cruces de curvas.
+
+**Derivadas simbólicas.** Se probó la app Symbolic (2002), que da la derivada como fórmula. En esta calculadora no funciona junto con zStart, que hace falta para correr HOSTCELL desde la flash, así que se quitó. Para derivadas e integrales con fórmula, usa Mathematica en la PC.
+
 # Química y unidades
 
 ## zChem: masa molar
+
+**zChem y HOSTCELL se turnan.** Las dos necesitan el mismo gancho del sistema, y la cadena de zStart que debía compartirlo no funciona en esta calculadora (se probó). Para usar zChem: [APPS]{.k} → **zChem**, y [ENTER]{.k} en sus dos pantallas de ayuda. Mientras zChem esté activa, HOSTCELL da ERR:ARCHIVED. Para volver a HOSTCELL: [APPS]{.k} → **zStart** → **Quit**.
+
+::: pantallas
+![zChem: glucosa y otras](../capturas/zchem.png)
+:::
 
 En la pantalla principal, escribe la fórmula entre signos **?** ([ALPHA]{.k} [(-)]{.k}) y pulsa [ENTER]{.k}. Cada letra se teclea con [ALPHA]{.k} y la tecla de la letra; los números, normal. La segunda letra de un símbolo va **en minúscula** (Cu, Na, Cl): zStart deja activas las minúsculas, y se escriben pulsando [ALPHA]{.k} dos veces antes de la letra (el cursor muestra una *a* minúscula).
 
@@ -197,13 +223,17 @@ Ejemplos:
 
 | Fórmula | Resultado (g/mol) |
 |---|---|
-| `?CuSO4?` | 159.61 |
-| `?C6H12O6?` (glucosa) | 180.16 |
-| `?Fe3(PO4)2?` | 357.49 |
+| `?H2O?` | 18.02 |
+| `?NH3?` | 17.04 |
+| `?C6H12O6?` (glucosa) | 180.18 |
+| `?CuSO4?` | ≈ 159.6 |
+| `?Fe3(PO4)2?` | ≈ 357.5 |
+
+zChem usa masas atómicas con dos decimales: la glucosa da 180.18 en vez de 180.156. Para un medio de cultivo sobra; si necesitas más precisión, usa Periodic.
 
 El resultado queda en **Ans**. Para 1 L de NaCl 150 mM: `?NaCl?` y luego `Ans*0.15` → 8.77 g.
 
-Si `?…?` da error de sintaxis, zChem no está activo: abre [APPS]{.k} → **zChem** una vez.
+Si `?…?` da ERR:SYNTAX, zChem no está activa: [APPS]{.k} → **zChem** ([ENTER]{.k} [ENTER]{.k}).
 
 ## Periodic: tabla periódica
 
@@ -236,6 +266,10 @@ r y r² aparecen porque zStart deja **DiagnosticOn**. Si no aparecen: [2nd]{.k} 
 
 **1-Var Stats** ([STAT]{.k} → CALC → 1) da media, desviación estándar (Sx) y n de una lista, útil para réplicas.
 
+**Crecimiento celular.** Con el tiempo en L1 y Xv en L2, [STAT]{.k} → CALC → **0 ExpReg** ajusta y = a·bˣ. La tasa de crecimiento es **μ = ln(b)**, en la unidad de tiempo de L1, y td = ln 2/μ. Para calcularla, teclea `ln(b)`; la b está en [VARS]{.k} → 5 Statistics → EQ. Si el cultivo llega a fase estacionaria, **B Logistic** ajusta una curva logística. Para Michaelis-Menten, la recta de Lineweaver-Burk (1/v contra 1/[S]) se ajusta con LinReg: Vmax = 1/b y Km = a/b.
+
+**Pruebas estadísticas:** [STAT]{.k} → **TESTS**: t de Student para una o dos muestras (2 T-Test), ANOVA, χ² e intervalos de confianza.
+
 # Ayuda en la calculadora: CtlgHelp
 
 En **CATALOG** ([2nd]{.k} [0]{.k}) o en cualquier menú, pon el cursor sobre un comando y pulsa [+]{.k}. Aparece su sintaxis; con [ENTER]{.k} lo pega en la pantalla. Si no responde, abre [APPS]{.k} → **CtlgHelp** una vez para activarla.
@@ -248,7 +282,9 @@ zStart permite correr programas archivados (en la flash). Gracias a él, HOSTCEL
 - **No uses «Run on RAM Clear»**: parchea el sistema operativo.
 - Mientras su menú está abierto, la calculadora no responde por USB.
 
-**Configuración** (solo en una calculadora nueva): APPS → zStart → **Install** = Yes; **Catalog Help** activado; **Set defaults** → **Diagnostic** On; **Next** → **Program settings** → **Run from home** = Yes; **Quit**. Luego APPS → **zChem** y, de vuelta en zStart, **Next** → **Program settings** → **Parser chain** → [ENTER]{.k} (debe mostrar «zChem»).
+**Configuración** (solo en una calculadora nueva): APPS → zStart → **Install** = Yes; **Catalog Help** activado; **Set defaults** → **Diagnostic** On; **Next** → **Program settings** → **Run from home** = Yes; **Quit**.
+
+**Parser chain** (encadenar otra app al gancho de zStart) no funciona en esta calculadora: se probó con zChem y con Symbolic y ninguna respondió. Por eso zChem y HOSTCELL se turnan: abrir zStart activa HOSTCELL; abrir zChem activa las masas molares.
 
 # Mantenimiento
 
@@ -271,8 +307,7 @@ Usa cuatro AAA y una pila de respaldo de botón. Cambia **una sola cosa a la vez
 Se pierden las listas de datos y el reloj. Quedan las apps, HOSTCELL y la configuración de zStart.
 
 1. [APPS]{.k} → **zStart** → **Quit**: reactiva la ejecución de programas archivados.
-2. [APPS]{.k} → **zChem** una vez.
-3. Con la PC: `./instalar` pone el reloj y repone lo que falte.
+2. Con la PC: `./instalar` pone el reloj y repone lo que falte.
 
 ## Reloj
 
@@ -297,13 +332,13 @@ Después configura zStart (sección anterior) y corre `./instalar` otra vez para
 
 | Síntoma | Causa y solución |
 |---|---|
-| **ERR:ARCHIVED** al correr HOSTCELL | zStart no está activo (pasa tras un borrado de RAM). APPS → zStart → Quit. |
+| **ERR:ARCHIVED** al correr HOSTCELL | zStart no está activo: pasa tras un borrado de RAM o después de usar zChem. APPS → zStart → Quit. |
 | **ERR:SYNTAX** en una cuenta | Usaste [−]{.k} en lugar de [(-)]{.k}, o falta un paréntesis. Elige **2:Goto** para ver dónde. |
 | **ERR:DIM MISMATCH** | En la hoja, las columnas no tienen el mismo largo; en matrices, los tamaños no son compatibles. |
 | **ERR:MEMORY** | RAM llena. [2nd]{.k} [+]{.k} → **2 Mem Mgmt/Del** para borrar lo que sobre (exporta antes). |
 | Una app no responde | [2nd]{.k} [MODE]{.k}, o la tecla de salir de su última línea. Si sigue trabada, quita una pila AAA y vuelve a encender con [VARS]{.k} presionada. |
 | La PC dice «La calculadora no responde» | La calculadora está dentro de un programa o una app. Sal a la pantalla principal. |
-| `?CuSO4?` da error | zChem no está activo: APPS → zChem. |
+| `?H2O?` da ERR:SYNTAX | zChem no está activa: APPS → zChem → ENTER ENTER. HOSTCELL dejará de correr hasta abrir zStart. |
 | Pantalla muy clara u oscura | [2nd]{.k} y [↑]{.k} o [↓]{.k}. |
 
 ::: {.referencia}
@@ -316,7 +351,11 @@ Después configura zStart (sección anterior) y corre `./instalar` otra vez para
 | Sistema de ecuaciones | [APPS]{.k} PlySmlt2 → 2 → tamaño → NEXT → matriz → SOLVE |
 | Matriz | [2nd]{.k} [x⁻¹]{.k} → EDIT; `[A]⁻¹`, `det(`, `rref(` |
 | Despejar una variable | [MATH]{.k} → B Solver → `0=…` → [ALPHA]{.k} [ENTER]{.k} |
-| Masa molar | `?CuSO4?` [ENTER]{.k} (? = [ALPHA]{.k} [(-)]{.k}) |
+| Derivada en un punto | [MATH]{.k} → 8 nDeriv( |
+| Integral definida | [MATH]{.k} → 9 fnInt(, o en la gráfica [2nd]{.k} [TRACE]{.k} → 7 |
+| μ de una curva de crecimiento | [STAT]{.k} → CALC → 0 ExpReg; μ = ln(b) |
+| Masa molar | [APPS]{.k} zChem; luego `?H2O?` [ENTER]{.k} (? = [ALPHA]{.k} [(-)]{.k}) |
+| Volver a HOSTCELL tras zChem | [APPS]{.k} zStart → Quit |
 | Masa atómica | [APPS]{.k} Periodic |
 | Convertir unidades | [APPS]{.k} SciTools → 2 |
 | Regresión lineal | [STAT]{.k} → CALC → 4 |
@@ -326,5 +365,5 @@ Después configura zStart (sección anterior) y corre `./instalar` otra vez para
 | Volver a la pantalla principal | [2nd]{.k} [MODE]{.k} (QUIT) |
 | Exportar datos (PC) | `./exportar nombre` |
 | Reinstalar (PC) | `./preparar` y `./instalar` |
-| Tras un borrado de RAM | APPS → zStart → Quit; APPS → zChem |
+| Tras un borrado de RAM | APPS → zStart → Quit |
 :::

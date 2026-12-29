@@ -10,7 +10,7 @@ Kit de bolsillo para bioingeniería en una TI-84 Plus monocromática (probado co
 | **Periodic** (APPS) | TI | Tabla periódica con masas atómicas |
 | **CtlgHelp** (APPS) | TI | Ayuda de sintaxis de cualquier comando |
 | **zStart** (APPS) | comunidad ([ticalc.org](https://ticalc.org/archives/files/fileinfo/429/42907.html)) | Corre programas archivados: HOSTCELL vive en la flash y deja la RAM para datos |
-| **zChem** (APPS) | comunidad (viene con zStart) | Masa molar de una fórmula: `?CuSO4?` da 159.61 |
+| **zChem** (APPS) | comunidad (viene con zStart) | Masa molar de una fórmula: `?C6H12O6?` da 180.18. Se turna con HOSTCELL (ver abajo) |
 | Matrices, Solver, estadística | ya vienen en el sistema | Ver [Herramientas de la calculadora](#herramientas-de-la-calculadora) |
 
 HOSTCELL toma las fórmulas de [CellSplit](https://github.com/ebalderasr/CellSplit) y [PulseGrowth](https://github.com/ebalderasr/PulseGrowth). Tiene cuatro apps y un visor de lo guardado. Guardar es opcional, para que la calculadora no se llene.
@@ -19,7 +19,7 @@ HOSTCELL toma las fórmulas de [CellSplit](https://github.com/ebalderasr/CellSpl
 
 ## Manual de uso
 
-**[MANUAL.pdf](MANUAL.pdf)** (12 páginas, con capturas reales) explica cómo usar la calculadora con todo lo instalado. Su fuente es [`manual/MANUAL.md`](manual/MANUAL.md); `./manual/generar` lo vuelve a crear (requiere pandoc y Chrome). Resumen:
+**[MANUAL.pdf](MANUAL.pdf)** (13 páginas, con capturas reales) explica cómo usar la calculadora con todo lo instalado. Su fuente es [`manual/MANUAL.md`](manual/MANUAL.md); `./manual/generar` lo vuelve a crear (requiere pandoc y Chrome). Resumen:
 
 | Capítulo | Lo esencial |
 |---|---|
@@ -29,12 +29,13 @@ HOSTCELL toma las fórmulas de [CellSplit](https://github.com/ebalderasr/CellSpl
 | Ecuaciones | APPS → PlySmlt2 → 1 (ORDER 2, coeficientes, SOLVE con GRAPH) para 2.º grado; → 2 (tamaño, matriz del sistema, SOLVE) para sistemas. |
 | Matrices | `2nd` `x⁻¹` → EDIT; en la pantalla principal `[A]⁻¹`, `det(`, `[A]ᵀ`, `rref(`, `►Frac`. |
 | Solver | MATH → B; `0=C*V-D*W`, valores conocidos, cursor en la incógnita, `ALPHA` ENTER. |
-| Química y unidades | zChem: `?CuSO4?` ENTER → 159.61 (segunda letra en minúscula con `ALPHA` `ALPHA`). Periodic para masas atómicas; SciTools → 2 para convertir unidades. |
-| Estadística | STAT → CALC → 4 LinReg (r y r² activados) y → 1 1-Var Stats. |
+| Derivadas e integrales | Numéricas: MATH → 8 nDeriv( (derivada en un punto), → 9 fnInt( (integral definida), → 0 Σ(; sobre la gráfica, 2nd TRACE → 6 dy/dx y 7 ∫f(x)dx. No hay derivadas simbólicas (ver abajo). |
+| Química y unidades | zChem (APPS → zChem, ENTER ENTER): `?C6H12O6?` ENTER → 180.18; segunda letra en minúscula con `ALPHA` `ALPHA`. Mientras está activa, HOSTCELL no corre: APPS → zStart → Quit lo regresa. Periodic para masas atómicas; SciTools → 2 para convertir unidades. |
+| Estadística | STAT → CALC → 4 LinReg (r y r² activados), → 1 1-Var Stats, → 0 ExpReg para crecimiento (μ = ln b) y → B Logistic; STAT → TESTS para t, ANOVA y χ². |
 | Ayuda | CtlgHelp: cursor sobre un comando y `+`. |
 | zStart | Corre HOSTCELL desde la flash. Si no arranca, encender con VARS presionada. No usar «Run on RAM Clear». |
-| Mantenimiento | `./exportar` a CSV a menudo; cambiar pilas de una en una; tras un borrado de RAM, APPS → zStart → Quit y APPS → zChem; reinstalar con `./preparar` y `./instalar`. |
-| Problemas | ERR:ARCHIVED → abrir zStart; ERR:SYNTAX → `−` en vez de `(-)`; ERR:MEMORY → `2nd` `+` → 2. |
+| Mantenimiento | `./exportar` a CSV a menudo; cambiar pilas de una en una; tras un borrado de RAM, APPS → zStart → Quit; reinstalar con `./preparar` y `./instalar`. |
+| Problemas | ERR:ARCHIVED → APPS → zStart → Quit (tras un borrado de RAM o tras usar zChem); ERR:SYNTAX → `−` en vez de `(-)`; ERR:MEMORY → `2nd` `+` → 2. |
 
 ## Instalación
 
@@ -64,7 +65,8 @@ zStart no atiende el USB mientras muestra su menú, así que esto se hace con la
 3. **Set defaults** → **Diagnostic** On (r y r² en las regresiones) → Back.
 4. **Next** → **Program settings** → **Run from home** → Yes. Esto permite correr programas archivados.
 5. **Quit**.
-6. APPS → **zChem** (se instala y sale). APPS → zStart → Next → Program settings → **Parser chain** → ENTER: debe mostrar «zChem». Quit.
+
+**Parser chain** no funciona en esta calculadora: se probó con zChem y con Symbolic, encadenadas a zStart, y ninguna respondió. zChem sí funciona sola (APPS → zChem → ENTER ENTER), pero toma el gancho del intérprete y HOSTCELL archivado da ERR:ARCHIVED hasta abrir APPS → zStart → Quit. Las dos se turnan.
 
 **No uses «Run on RAM Clear»**: parchea el sistema operativo. Si la calculadora no arranca bien, enciéndela manteniendo **VARS** y zStart no hará nada.
 
@@ -83,8 +85,7 @@ Necesita unos 8 KB de RAM libres. Funciona en la TI-84 Plus y la TI-84 Plus Silv
 Un borrado de RAM (pilas, reinicio, error grave) quita los datos de HOSTCELL (sus listas) y el reloj. **No** quita las apps, la configuración de zStart ni HOSTCELL archivado, que viven en la flash. Después de un borrado:
 
 1. Abre APPS → **zStart** → **Quit** una vez: reactiva «Run from home», sin el que un programa archivado no corre.
-2. Abre APPS → **zChem** una vez si vas a usar masas molares.
-3. Si tienes la PC a mano, `./instalar` pone el reloj y repone lo que falte. Exporta los datos a CSV con frecuencia (ver [Exportar a CSV](#exportar-a-csv-ubuntu)).
+2. Si tienes la PC a mano, `./instalar` pone el reloj y repone lo que falte. Exporta los datos a CSV con frecuencia (ver [Exportar a CSV](#exportar-a-csv-ubuntu)).
 
 ## Cómo se meten los datos
 
@@ -162,8 +163,17 @@ Con MATH → 1 ►Frac al final, el resultado sale en fracciones: `[A]⁻¹►Fr
 - **Periodic** (APPS): tabla periódica; INFO muestra las propiedades del elemento, incluida la masa atómica, y LIST los lista por nombre, símbolo o número.
 - **CtlgHelp** (APPS → CtlgHelp → ENTER una vez para activarla): en CATALOG (`2nd` 0) o en cualquier menú, coloca el cursor sobre un comando y pulsa `+`. Aparece su sintaxis y, con ENTER, la pega en la pantalla.
 - **Estadística**: STAT → EDIT para listas; STAT → CALC → 4 LinReg(ax+b) para regresión lineal, por ejemplo una curva estándar de Bradford. Para ver r y r², activa DiagnosticOn: MODE → página 2 → STAT DIAGNOSTICS → ON.
-- **zChem**: en la pantalla principal, escribe la fórmula entre signos `?` (ALPHA y `(-)`); la segunda letra de cada símbolo va en minúscula (`ALPHA` `ALPHA`, activadas por zStart). Pulsa ENTER: `?CuSO4?` → 159.61, `?C6H12O6?` → 180.16. Admite paréntesis: `?Fe3(PO4)2?`. El resultado queda en Ans: tras `?NaCl?`, `Ans*0.15` da los g/L de NaCl 150 mM (8.77).
+- **zChem**: APPS → zChem → ENTER ENTER para activarla. En la pantalla principal escribe la fórmula entre signos `?` (ALPHA y `(-)`); la segunda letra de cada símbolo va en minúscula (`ALPHA` `ALPHA`, activadas por zStart). Pulsa ENTER: `?H2O?` → 18.02, `?NH3?` → 17.04, `?C6H12O6?` → 180.18 (masas con dos decimales). Admite paréntesis: `?Fe3(PO4)2?`. El resultado queda en Ans. Mientras zChem está activa, HOSTCELL da ERR:ARCHIVED: APPS → zStart → Quit lo regresa.
+- **Derivadas e integrales numéricas**: MATH → 8 `nDeriv(X²,X,3)` = 6; MATH → 9 `fnInt(X²,X,0,3)` = 9. En MathPrint aparecen como plantillas. Sobre una gráfica: 2nd TRACE (CALC) → 6 dy/dx y 7 ∫f(x)dx.
+- **Crecimiento**: STAT → CALC → 0 ExpReg con t en L1 y Xv en L2; μ = ln(b).
 - **Finance** (APPS → 1, ya viene): valor del dinero en el tiempo.
+
+### Probado y descartado
+
+- **Symbolic** (Detached Solutions, 2002): derivadas simbólicas. Necesita los ganchos de intérprete, teclado y tokens. Con zStart (que corre HOSTCELL desde la flash) no funciona: zStart lo encadena, pero ni `real(n,…)` ni su menú MATH MATH responden. Se quitó el 29 dic 2026.
+- **Parser chain de zStart**: tampoco funciona con zChem. zChem sola sí funciona, así que zChem y HOSTCELL archivado se turnan.
+- **App4Calc** (2014): son 5 apps, 6 programas y 4 imágenes, sin documentación; incluye Omnicalc, que también pide el gancho del intérprete.
+- No hay álgebra simbólica (CAS) para la TI-84 Plus monocromática; KhiCAS y PineappleCAS son solo para la CE.
 
 ## Fórmulas
 

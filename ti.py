@@ -5,6 +5,7 @@ Uso (desde el proyecto, con ./ti):
   ./ti send apps/scitools.8xk  instala una app en la flash
   ./ti list                    lista variables y apps instaladas
   ./ti info                    modelo, sistema y memoria libre
+  ./ti del NOMBRE [tipo]       borra un programa (tipo 5, por omisión) o una app (36)
   ./ti reloj                   pone la fecha y hora de la computadora
   ./ti keys PRGM 1 ENTER ...   pulsa teclas en orden
   ./ti screen salida.png       guarda la pantalla 96x64 escalada x4
@@ -98,6 +99,15 @@ class Calc:
             self.lib.ticalcs_dirlist_destroy(ct.byref(v))
             self.lib.ticalcs_dirlist_destroy(ct.byref(a))
 
+    def borrar(self, nombre, tipo=0x05):
+        """Borra una variable o app. VarEntry: carpeta[1024], nombre[1024], tipo en el byte 2048."""
+        self.ready()
+        ve = ct.create_string_buffer(4096)
+        ve[1024:1024 + len(nombre)] = nombre.encode()
+        ve[2048] = tipo
+        if self.lib.ticalcs_calc_del_var(self.calc, ve):
+            raise RuntimeError("No se pudo borrar " + nombre)
+
     def info(self):
         """Texto de libticalcs con modelo, sistema, pila y memoria libre."""
         self.ready()
@@ -162,6 +172,8 @@ def main(args):
             variables, apps = calc.listar()
             print("Variables:", " ".join(variables) or "-")
             print("Apps:", " ".join(apps) or "-")
+        elif args[0] == "del":
+            calc.borrar(args[1], int(args[2]) if len(args) > 2 else 0x05)
         elif args[0] == "info":
             print(calc.info())
         elif args[0] == "reloj":

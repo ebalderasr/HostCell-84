@@ -78,10 +78,22 @@ HISTORIAL
         letra en minúscula (token $BB): zStart activa las minúsculas.
         Las teclas remotas en el editor de matriz de PlySmlt2 no se
         confirman: cada una espera los 10 s del timeout.
+[Hecho] Symbolic probado y quitado (29 dic 2026). Symbolic 1.8
+        (Detached Solutions) instalado y encadenado en zStart: real(n,…)
+        da ERR:ARGUMENT y MATH MATH muestra el menú normal; sus ganchos
+        no quedan. Se borró con ./ti del Symbolic 36. App4Calc
+        descartada sin instalar (5 apps, Omnicalc pide el mismo gancho).
+        La cadena de zStart tampoco sirve con zChem: zChem sola funciona
+        (?C6H12O6? = 180.18, ?H2O? = 18.02, ?NH3? = 17.04, masas con dos
+        decimales), pero entonces HOSTCELL archivado da ERR:ARCHIVED.
+        Se turnan: APPS > zChem activa masas; APPS > zStart > Quit
+        regresa HOSTCELL. Manual: derivadas e integrales numéricas
+        (nDeriv, fnInt, CALC 6/7), ExpReg para μ, Lineweaver-Burk.
+        ti.py: ./ti del. Teclas remotas: ? = 0xCA, A = 0x9A, 0 = 0x8E.
 
 PENDIENTE
-[ ] Probar zChem en la pantalla principal (?CuSO4? = 159.61), con
-    la u en minúscula (ALPHA ALPHA); confirmar el manejo de ALPHA.
+[ ] Probar zChem con un elemento de dos letras (?NaCl?): confirmar
+    que las minúsculas de zStart siguen con zChem activa (ALPHA ALPHA).
 [ ] Probar CALCULAR PASE, DEL, flechas y CLEAR en uso real.
 [ ] Probar la hoja con datos reales tecleados en STAT 1.
 
