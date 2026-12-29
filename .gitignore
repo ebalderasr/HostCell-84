@@ -1,0 +1,4 @@
+.venv/
+.local/
+*.csv
+__pycache__/

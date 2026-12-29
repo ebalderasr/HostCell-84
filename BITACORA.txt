@@ -1,0 +1,76 @@
+HOSTCELL-84 | BITÁCORA PERSONAL
+29 de diciembre de 2026 · TI-84 Plus monocromática · Ubuntu
+
+PROPÓSITO
+Tener una libreta de mediciones de bolsillo, sin conexión a internet, que
+permita revisar los datos en la calculadora y conservarlos en la computadora.
+Mantener los programas legibles, pequeños y compatibles con TI-OS 2.55.
+
+HISTORIAL
+[Hecho] Recuperar la comunicación USB y respaldar la memoria anterior.
+[Hecho] Limpiar la calculadora y conservar el sistema original.
+[Hecho] HOSTCELL 0.1. Estadística, recta, conversiones y constantes.
+[Hecho] HOSTCELL 0.2. Registro L1, deshacer, resumen, CV, error estándar,
+        gráfica de serie, incertidumbre y exportación de una columna.
+[Hecho] HCREG. Registro independiente de siete campos en la lista HLOG.
+        Consulta por número, total y eliminación de la última fila.
+[Hecho] Exportación a CSV por USB. Una fila ficticia con valores del 1 al 7
+        conservó el orden de los campos. Se eliminó y el total volvió a cero.
+[Hecho] CULTIVO 0.3 (28 dic 2026). Contador, Neubauer, pase, cinética,
+        tasas q y alimentación, con las fórmulas de CellSplit y PulseGrowth.
+        Verificado por USB con ./ti (teclas remotas y capturas); ver README.
+        HCREG no estaba en la calculadora: se reinstaló junto con CULTIVO.
+[Hecho] HOSTCELL 1.0 (28 dic 2026). Un solo programa sustituye a
+        HOSTCELL 0.2, HCREG y CULTIVO (archivados en anterior/).
+        Formularios con CALCULAR primero y valores recordados.
+        Conteo por clona (WT, A-E, X), siguiente clona y resumen.
+        Registro de muestras con clona; -1 = no medido.
+        Laboratorio: réplicas, curva estándar, dilución y solución.
+        Se quitaron presión, temperatura, frecuencia, constantes
+        e incertidumbre. Todo verificado por USB (ver README).
+        Calculadora limpia: solo HOSTCELL y sus listas vacías.
+        Neubauer directo: el aviso "1=IGUAL 0=OTROS" era confuso;
+        el formulario lo sustituye.
+[Hecho] HOSTCELL 2.0 (29 dic 2026). Rediseño a petición:
+        sin registro de clonas (ocupaba demasiada memoria).
+        Cuatro apps: Conteo y pase, Alimentación, Cinética y Hoja.
+        Formulario único: el cursor se mueve con flechas o ENTER,
+        se teclea el valor en su lugar y el último ENTER calcula.
+        Se quitó el contador que sumaba y restaba: el valor se
+        teclea directo. Guardar es opcional (HCN, HAL, HKI).
+        Hoja en STAT 1 con varias clonas, cálculo por intervalo y
+        gráfica de varias curvas. exportar.py reescrito.
+        Probado: conteo, alimentación y cinética tecleados a mano;
+        hoja, gráfica, guardados y CSV por USB (ver README).
+        Incidentes: el envío fallaba (USB 0x31) por el token AxesOn,
+        que en tivars es de modelos a color; ERR:INVALID DIM al
+        concatenar ""; ERR:SYNTAX por una lista dentro de otra.
+        Leer la RAM con un programa en marcha lo interrumpe; una
+        vez se borró la RAM (solo había datos de prueba).
+
+PENDIENTE
+[ ] Configurar el reloj (MODE > SET CLOCK): marca 2001-01-01.
+[ ] Probar CALCULAR PASE, DEL, flechas y CLEAR en uso real.
+[ ] Probar la hoja con datos reales tecleados en STAT 1.
+
+NOTAS TÉCNICAS
+- ENTER con la entrada vacía no se acepta en Input; por eso los
+  formularios usan getKey y su propio editor de números.
+- Menu( acepta variables de texto como título y renglones.
+- getKey no atiende USB; Menu, Input y Pause sí. Leer la RAM o
+  capturar la pantalla durante getKey interrumpe el programa.
+- "" + texto da ERR:INVALID DIM: el editor usa un "?" inicial.
+- {sum({...}getDate),...} da ERR:SYNTAX (lista dentro de lista).
+- Un espacio suelto fuera de comillas (U ln(...)) da ERR:SYNTAX.
+- getDate y getTime funcionan en OS 2.55.
+- libticalcs: llamar isready antes de enviar o desborda un búfer.
+- En la memoria (MEM) las listas se borran sin confirmar.
+
+PLANTILLA PARA LA PRÓXIMA ENTRADA
+Fecha y versión ___________________________________________________
+Objetivo __________________________________________________________
+Archivo de respaldo _______________________________________________
+Cambio realizado __________________________________________________
+Prueba y resultado esperado _______________________________________
+Resultado observado _______________________________________________
+Incidencias y siguiente paso _______________________________________

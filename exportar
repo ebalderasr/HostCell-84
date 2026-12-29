@@ -1,0 +1,6 @@
+#!/bin/bash
+set -eu
+base="$(dirname "$(realpath "$0")")"
+export LD_LIBRARY_PATH="$base/.local/lib:${LD_LIBRARY_PATH:-/usr/lib}"
+export PYTHONPATH="$base/.local/python"
+exec python3 "$base/exportar.py" "$@"

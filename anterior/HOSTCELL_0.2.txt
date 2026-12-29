@@ -1,0 +1,153 @@
+Lbl M
+ClrHome
+Menu("HOSTCELL 84","DATOS L1",S,"RECTA",R,"PRESION",P,"TEMPERATURA",T,"FRECUENCIA",F,"CONSTANTES",C,"SALIR",Q)
+Lbl S
+ClrHome
+Menu("DATOS L1","AGREGAR",1,"DESHACER",2,"RESUMEN",3,"CV Y ERROR",4,"SERIE",5,"INCERTIDUMBRE",6,"VOLVER",M)
+Lbl 1
+ClrHome
+If dim(L₁)≥999
+Then
+Disp "LISTA LLENA"
+Else
+Input "VALOR=",U
+U→L₁(dim(L₁)+1)
+End
+Goto S
+Lbl 2
+ClrHome
+If dim(L₁)=0
+Goto 8
+Disp "QUITAR ULTIMO",L₁(dim(L₁))
+Input "1=SI 0=NO ",U
+If U=1
+Then
+If dim(L₁)=1
+Then
+ClrList L₁
+Else
+dim(L₁)-1→dim(L₁)
+End
+End
+Goto S
+Lbl 3
+ClrHome
+If dim(L₁)<2
+Goto 8
+Disp "N",dim(L₁),"MEDIA",mean(L₁),"S MUESTRAL",stdDev(L₁)
+Goto 9
+Lbl 4
+ClrHome
+If dim(L₁)<2
+Goto 8
+Disp "ERROR ESTANDAR",stdDev(L₁)/√(dim(L₁))
+If mean(L₁)=0
+Then
+Disp "CV INDEFINIDO"
+Else
+Disp "CV POR CIENTO",100stdDev(L₁)/abs(mean(L₁))
+End
+Goto 9
+Lbl 5
+ClrHome
+If dim(L₁)<2
+Goto 8
+Output(1,1,"L1 ULTIMOS 16")
+For(U,1,min(16,dim(L₁)))
+4→V
+If max(L₁)>min(L₁)
+7-round(5(L₁(U+max(0,dim(L₁)-16))-min(L₁))/(max(L₁)-min(L₁)),0)→V
+Output(V,U,"+")
+End
+Goto 9
+Lbl 6
+ClrHome
+Disp "SUMA O RESTA","INDEPENDIENTES"
+Input "ERROR A=",U
+Input "ERROR B=",V
+If min(U,V)<0
+Then
+Disp "USA NO NEGATIVOS"
+Else
+Disp "COMBINADA",√(U²+V²)
+End
+Goto 9
+Lbl 8
+Disp "REVISA L1","RESUMEN Y SERIE","MINIMO 2 DATOS"
+Lbl 9
+Pause
+Goto S
+Lbl R
+ClrHome
+If dim(L₁)<2 or dim(L₁)≠dim(L₂)
+Goto N
+If max(L₁)=min(L₁)
+Then
+Disp "X CONSTANTE"
+Else
+sum((L₁-mean(L₁))(L₂-mean(L₂)))/sum((L₁-mean(L₁))²)→U
+Disp "Y=MX+B","M",U,"B",mean(L₂)-Umean(L₁)
+End
+Goto Z
+Lbl N
+Disp "STAT EDIT","MINIMO 2 DATOS","X EN L1","RECTA Y EN L2","MISMO TAMANO"
+Goto Z
+Lbl P
+Menu("PRESION","KPA",A,"BAR",B,"ATM",D,"TORR",E,"VOLVER",M)
+Lbl A
+Input "KPA=",U
+Goto H
+Lbl B
+Input "BAR=",U
+100U→U
+Goto H
+Lbl D
+Input "ATM=",U
+101.325U→U
+Goto H
+Lbl E
+Input "TORR=",U
+U(101.325/760)→U
+Lbl H
+ClrHome
+Disp "KPA Y BAR",U,U/100,"ATM Y TORR",U/101.325,760U/101.325
+Goto Z
+Lbl T
+Menu("TEMPERATURA","CELSIUS",I,"KELVIN",J,"FAHRENHEIT",K,"VOLVER",M)
+Lbl I
+Input "CELSIUS=",U
+Goto L
+Lbl J
+Input "KELVIN=",U
+U-273.15→U
+Goto L
+Lbl K
+Input "FAHRENHEIT=",U
+(U-32)5/9→U
+Lbl L
+ClrHome
+If U<⁻273.15
+Then
+Disp "BAJO CERO ABS."
+Else
+Disp "CELSIUS",U,"KELVIN",U+273.15,"FAHRENHEIT",9U/5+32
+End
+Goto Z
+Lbl F
+ClrHome
+Input "HZ=",U
+If U≤0
+Then
+Disp "USA HZ POSITIVOS"
+Else
+Disp "PERIODO S",1/U,"RAD/S",2piU,"RPM",60U
+End
+Goto Z
+Lbl C
+ClrHome
+Disp "LUZ M/S",299792458,"G STD M/S²",9.80665,"PLANCK J S",6.62607015ᴇ⁻34
+Lbl Z
+Pause
+Goto M
+Lbl Q
+ClrHome

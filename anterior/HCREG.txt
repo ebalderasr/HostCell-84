@@ -1,0 +1,60 @@
+Lbl M
+ClrHome
+Menu("REGISTRO 7","NUEVO",A,"VER FILA",B,"TOTAL",C,"QUITAR ULTIMA",D,"SALIR",Q)
+Lbl A
+ClrHome
+If dim(ʟHLOG)>992
+Then
+Disp "LISTA LLENA"
+Pause
+Else
+Input "TIEMPO=",A
+Input "XV=",B
+Input "GLUCOSA=",C
+Input "GLN=",D
+Input "GLUTAMATO=",E
+Input "LACTATO=",F
+Input "PROT REC=",G
+Input "1=GUARDAR ",U
+If U=1
+augment(ʟHLOG,{A,B,C,D,E,F,G})→ʟHLOG
+End
+Goto M
+Lbl B
+ClrHome
+(dim(ʟHLOG)-1)/7→V
+Disp "TOTAL",V
+Input "FILA=",U
+If U≥1 and U≤V and U=int(U)
+Then
+7U-6→V
+ClrHome
+Disp "TIEMPO",ʟHLOG(V+1),"XV",ʟHLOG(V+2),"GLUCOSA",ʟHLOG(V+3)
+Pause
+ClrHome
+Disp "GLN",ʟHLOG(V+4),"GLUTAMATO",ʟHLOG(V+5),"LACTATO",ʟHLOG(V+6)
+Pause
+ClrHome
+Disp "PROT REC",ʟHLOG(V+7)
+Else
+Disp "FILA INVALIDA"
+End
+Pause
+Goto M
+Lbl C
+ClrHome
+Disp "REGISTROS",(dim(ʟHLOG)-1)/7
+Pause
+Goto M
+Lbl D
+ClrHome
+If dim(ʟHLOG)>1
+Then
+Disp "ULTIMO TIEMPO",ʟHLOG(dim(ʟHLOG)-6)
+Input "1=BORRAR ",U
+If U=1
+dim(ʟHLOG)-7→dim(ʟHLOG)
+End
+Goto M
+Lbl Q
+ClrHome

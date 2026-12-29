@@ -1,0 +1,296 @@
+SetUpEditor ʟHCK,ʟHLOG
+SetUpEditor 
+If dim(ʟHCK)<12
+12→dim(ʟHCK)
+If dim(ʟHLOG)=0
+{0}→ʟHLOG
+Lbl M
+ClrHome
+Menu("CULTIVO 84","CONTADOR",T,"NEUBAUER",N,"PASE INOCULO",P,"CINETICA",K,"TASAS Q",Q,"ALIMENTACION",F,"SALIR",X)
+Lbl T
+ClrHome
+ʟHCK(1)→L
+ʟHCK(2)→D
+If L+D>0
+Then
+Disp "CONTEO PREVIO",L+D
+Input "1=SEGUIR 0=NUEVO",U
+If U≠1
+Then
+0→L
+0→D
+End
+End
+ClrHome
+Output(1,1,"CONTADOR")
+Output(6,1,"1=+VIVA 4=-VIVA")
+Output(7,1,"3=+MUER 6=-MUER")
+Output(8,1,"ENTER=CALCULAR")
+⁻1→K
+Repeat K=105
+If K
+Then
+Output(3,1,"VIVAS")
+Output(3,10,"       ")
+Output(3,10,L)
+Output(4,1,"MUERTAS")
+Output(4,10,"       ")
+Output(4,10,D)
+Output(5,1,"TOTAL")
+Output(5,10,"       ")
+Output(5,10,L+D)
+End
+getKey→K
+L+(K=92)-(K=82 and L>0)→L
+D+(K=94)-(K=84 and D>0)→D
+L→ʟHCK(1)
+D→ʟHCK(2)
+End
+Goto NC
+Lbl N
+ClrHome
+Input "VIVAS=",L
+Input "MUERTAS=",D
+Lbl NC
+ʟHCK(3)→S
+ʟHCK(4)→E
+0→U
+ClrHome
+If S>0 and E>0
+Then
+Disp "CUADROS",S,"DILUCION",E
+Input "1=IGUAL 0=OTROS ",U
+End
+If U≠1
+Then
+Input "CUADROS=",S
+Input "DILUCION=",E
+End
+ClrHome
+If L+D≤0 or min(L,D)<0 or L≠int(L) or D≠int(D) or S<1 or S≠int(S) or E≤0
+Goto NE
+LE/(100S)→X
+100L/(L+D)→Y
+L→ʟHCK(1)
+D→ʟHCK(2)
+S→ʟHCK(3)
+E→ʟHCK(4)
+X→ʟHCK(5)
+Y→ʟHCK(6)
+Output(1,1,"NEUBAUER")
+Output(2,1,"XV E6/ML")
+Output(2,10,round(X,3))
+Output(3,1,"VIAB %")
+Output(3,10,round(Y,1))
+Output(4,1,"TOTAL E6")
+Output(4,10,round((L+D)E/(100S),3))
+Output(5,1,"POR CUADRO")
+Output(5,12,round((L+D)/S,1))
+If L+D<10S
+Output(6,1,"CONTEO BAJO")
+If L+D>50S
+Output(6,1,"CONTEO ALTO")
+If L+D≥10S and L+D≤50S
+Output(6,1,"CONTEO OPTIMO")
+Output(7,1,"MIN")
+Output(7,5,10S)
+Output(7,10,"MAX")
+Output(7,14,50S)
+Pause
+Menu("NEUBAUER","PASE INOCULO",P,"MENU PRINCIPAL",M)
+Lbl NE
+Disp "DATOS INVALIDOS","VIVAS Y MUERTAS","ENTEROS ≥0","CUADROS ENTERO","DILUCION >0"
+Goto Z
+Lbl P
+ClrHome
+ʟHCK(5)→C
+0→U
+If C>0
+Then
+Disp "XV DEL CONTEO",round(C,3)
+Input "1=USAR 0=OTRO ",U
+End
+If U≠1
+Input "C1 E6/ML=",C
+Input "V FINAL ML=",W
+Input "C2 E6/ML=",B
+ClrHome
+If min(C,min(W,B))≤0 or C≤B
+Goto PE
+BW/C→A
+Output(1,1,"PASE")
+Output(2,1,"INOCULO ML")
+Output(2,12,round(A,3))
+Output(3,1,"MEDIO ML")
+Output(3,12,round(W-A,3))
+Output(4,1,"RAZON 1 A")
+Output(4,12,round(C/B,2))
+Output(6,1,"C1")
+Output(6,4,round(C,3))
+Output(6,10,"C2")
+Output(6,13,B)
+Output(7,1,"V FINAL ML")
+Output(7,12,W)
+Goto Z
+Lbl PE
+Disp "REVISA DATOS","VALORES >0","C1 MAYOR QUE C2"
+Goto Z
+Lbl K
+Menu("CINETICA","MANUAL",K1,"FILAS HLOG",K2,"VOLVER",M)
+Lbl K1
+ClrHome
+0→I
+0→J
+Input "X0 E6/ML=",A
+Input "X1 E6/ML=",B
+Input "DT=",T
+Goto KU
+Lbl K2
+ClrHome
+(dim(ʟHLOG)-1)/7→V
+Disp "FILAS HLOG",V
+Input "FILA INICIAL=",I
+Input "FILA FINAL=",J
+If I<1 or J>V or I≥J or I≠int(I) or J≠int(J)
+Goto KF
+ʟHLOG(7I-4)→A
+ʟHLOG(7J-4)→B
+ʟHLOG(7J-5)-ʟHLOG(7I-5)→T
+Disp "TIEMPO HLOG EN"
+Lbl KU
+Input "1=HORAS 2=DIAS ",U
+If U=2
+24T→T
+ClrHome
+If A≤0 or B≤0 or T≤0 or (U≠1 and U≠2)
+Goto KE
+ln(B/A)/T→R
+AT→G
+If A≠B
+(B-A)T/ln(B/A)→G
+R→ʟHCK(7)
+G→ʟHCK(8)
+I→ʟHCK(9)
+J→ʟHCK(10)
+Output(1,1,"CINETICA")
+Output(2,1,"MU 1/H")
+Output(2,8,round(R,5))
+Output(3,1,"MU 1/D")
+Output(3,8,round(24R,4))
+If R>0
+Then
+Output(4,1,"TD H")
+Output(4,8,round(ln(2)/R,2))
+Output(5,1,"TD D")
+Output(5,8,round(ln(2)/(24R),2))
+Else
+Output(4,1,"TD NO APLICA")
+End
+Output(6,1,"X1/X0")
+Output(6,8,round(B/A,3))
+Output(7,1,"IVCD")
+Output(7,6,round(G,4))
+If R<0
+Output(8,1,"EN DECLIVE")
+If R=0
+Output(8,1,"SIN CRECIMIENTO")
+If R>0 and R<.015
+Output(8,1,"CRECIMIENTO BAJO")
+If R≥.015
+Output(8,1,"CRECIMIENTO OK")
+Goto Z
+Lbl KF
+Disp "FILAS INVALIDAS","FILAS EN HLOG",V,"INICIAL < FINAL"
+Goto Z
+Lbl KE
+Disp "REVISA DATOS","X0 X1 DT >0","UNIDAD 1 O 2"
+Goto Z
+Lbl Q
+ClrHome
+ʟHCK(8)→G
+If G≤0
+Goto QE
+ʟHCK(9)→I
+ʟHCK(10)→J
+For(N,1,2)
+ClrHome
+Disp sub("GLUCOSAGLUTAMINA",1+7(N=2),7+2(N=2)),"IVCD",G
+180.156(N=1)+146.145(N=2)→W
+Input "1=G/L 2=MM 0=NO ",U
+If U=1 or U=2
+Then
+0→V
+If I>0
+Input "1=DATOS HLOG ",V
+If V=1
+Then
+ʟHLOG(7I-3+(N=2))→C
+ʟHLOG(7J-3+(N=2))→D
+Else
+Input "C0=",C
+Input "C1=",D
+End
+If U=1
+Then
+1000C/W→C
+1000D/W→D
+End
+ClrHome
+If min(C,D)<0
+Then
+Disp "CONC NEGATIVA"
+Else
+24(C-D)/G→P
+Disp sub("GLCGLN",3N-2,3),"DELTA MM",C-D,"Q PMOL/CEL/D",P,"Q PG/CEL/D",PW
+If N=1
+DW/1000→ʟHCK(11)
+If N=2
+D→ʟHCK(12)
+End
+Pause
+End
+End
+Goto M
+Lbl QE
+Disp "PRIMERO CALCULA","CINETICA","SE USA SU IVCD"
+Goto Z
+Lbl F
+Menu("ALIMENTACION","GLUCOSA G/L",F1,"GLUTAMINA MM",F2,"VOLVER",M)
+Lbl F1
+1→N
+ʟHCK(11)→C
+Goto F3
+Lbl F2
+2→N
+ʟHCK(12)→C
+Lbl F3
+ClrHome
+Disp sub("TODO EN G/LTODO EN MM ",1+11(N=2),11)
+0→U
+If C>0
+Then
+Disp "ACTUAL DE Q",C
+Input "1=USAR 0=OTRO ",U
+End
+If U≠1
+Input "ACTUAL=",C
+Input "META=",T
+Input "STOCK=",S
+Input "V CULTIVO ML=",W
+ClrHome
+If W≤0 or S≤0 or T<0 or C<0 or S≤T
+Goto FE
+(T-C)W/(S-T)→V
+Disp "ALIMENTO ML",V
+If V<0
+Disp "YA SOBRE META","NO ALIMENTAR"
+Disp "VOL FINAL ML",W+max(0,V)
+Goto Z
+Lbl FE
+Disp "REVISA DATOS","VALORES ≥0","STOCK > META","VOLUMEN > 0"
+Goto Z
+Lbl Z
+Pause
+Goto M
+Lbl X
+ClrHome
